@@ -119,22 +119,24 @@ export function AppShell({ children }: { children: ReactNode }) {
     <ShellContext.Provider value={{ openBooking, me, canShip }}>
       <div className="min-h-screen lg:pl-[248px]">
         {/* Desktop menu */}
-        <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col bg-navy px-3 py-4 lg:flex">
-          <Link href="/" className="mb-6 block rounded-xl bg-white px-3 py-2.5" aria-label="Home">
-            <Logo compact />
+        <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col overflow-hidden bg-gradient-to-b from-[#1F4FD1] to-[#1A3AA8] px-3 py-4 lg:flex">
+          <div aria-hidden className="pointer-events-none absolute -right-20 top-[42%] size-40 rounded-full bg-brand-yellow/90" />
+          <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-48 rounded-full bg-brand-pink/40 blur-2xl" />
+          <Link href="/" className="relative mb-6 block px-2 py-1.5" aria-label="Home">
+            <Logo compact onDark />
           </Link>
-          <div className="flex-1 overflow-y-auto">{nav()}</div>
-          {userCard}
+          <div className="relative flex-1 overflow-y-auto">{nav()}</div>
+          <div className="relative">{userCard}</div>
         </aside>
 
         {/* Phone menu */}
         {drawer ? (
           <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" aria-label="Menu">
             <button className="absolute inset-0 bg-navy/40" aria-label="Close menu" onClick={() => setDrawer(false)} />
-            <aside className="absolute inset-y-0 left-0 flex w-[272px] flex-col bg-navy px-3 py-4">
+            <aside className="absolute inset-y-0 left-0 flex w-[272px] flex-col bg-gradient-to-b from-[#1F4FD1] to-[#1A3AA8] px-3 py-4">
               <div className="mb-5 flex items-center gap-2">
-                <span className="flex-1 rounded-xl bg-white px-3 py-2">
-                  <Logo compact />
+                <span className="flex-1 px-2 py-1">
+                  <Logo compact onDark />
                 </span>
                 <button className="grid size-9 place-items-center rounded-lg text-white/70" onClick={() => setDrawer(false)} aria-label="Close menu">
                   <X size={18} />
@@ -146,7 +148,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
 
-        <header className="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+        <header className="sticky top-0 z-30 border-b border-line/70 bg-white/75 backdrop-blur-xl">
           <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
             <button className="grid size-10 place-items-center rounded-lg text-ink-2 hover:bg-page lg:hidden" onClick={() => setDrawer(true)} aria-label="Open menu">
               <Menu size={20} />
@@ -157,13 +159,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               <>
                 <button
                   onClick={() => openBooking("bulk")}
-                  className="hidden h-10 items-center gap-2 rounded-xl border border-line bg-white px-3.5 text-sm font-medium text-ink-2 hover:bg-page md:flex"
+                  className="hidden h-10 items-center gap-2 rounded-full border border-line bg-white px-4 text-sm font-semibold text-ink-2 transition-colors hover:bg-page md:flex"
                 >
                   <Upload size={16} /> Bulk upload
                 </button>
                 <button
                   onClick={() => openBooking("single")}
-                  className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-brand-orange px-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-orange-dark"
+                  className="flex h-10 shrink-0 items-center gap-2 rounded-full bg-brand-orange px-4 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(31,79,209,0.35)] transition-all hover:-translate-y-0.5 hover:bg-brand-orange-dark"
                 >
                   <Plus size={17} /> <span className="hidden sm:inline">Create order</span>
                 </button>
@@ -199,17 +201,17 @@ function NavLinks({ counts, pathname, onPick, role }: { counts: Counts; pathname
             onClick={onPick}
             aria-current={active ? "page" : undefined}
             className={clsx(
-              "group flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium transition-colors",
-              active ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white",
+              "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[13.5px] font-semibold transition-all duration-200",
+              active ? "bg-white text-[#1F4FD1] shadow-[0_6px_16px_rgba(19,32,63,0.18)]" : "text-white/80 hover:translate-x-0.5 hover:bg-white/10 hover:text-white",
             )}
           >
-            <Icon size={17} className={active ? "text-brand-orange" : "text-white/50 group-hover:text-white/80"} />
+            <Icon size={17} className={active ? "text-[#1F4FD1]" : "text-white/70 group-hover:text-white"} />
             <span className="flex-1">{item.label}</span>
             {n ? (
               <span
                 className={clsx(
                   "min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-5 text-white",
-                  "tone" in item && item.tone === "red" ? "bg-flag-red" : "bg-brand-orange",
+                  "tone" in item && item.tone === "red" ? "bg-brand-pink" : "bg-brand-yellow text-navy",
                 )}
               >
                 {n}

@@ -53,7 +53,7 @@ export default function VendorLoginPage() {
         <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-brand-orange">Vendor partner</p>
         <h1 className="mt-2 font-display text-[28px] font-bold leading-tight text-navy">{step ? "Enter the code" : "Your pickups, on your phone"}</h1>
         <p className="mt-2 text-[15px] text-muted">
-          {step ? `We sent a 6-digit code to ${step.sentTo}.` : "Sign in with the mobile number registered with D2C Ecommerce."}
+          {step ? `We sent a 6-digit code to ${step.sentTo}.` : "Sign in with the mobile number registered with the brand."}
         </p>
       </div>
 
@@ -117,7 +117,7 @@ export default function VendorLoginPage() {
           </button>
         ) : null}
       </form>
-      <p className="mt-auto pt-10 text-center text-xs text-faint">D2C Ecommerce India · Logistics</p>
+      <p className="mt-auto pt-10 text-center text-xs text-faint">EcomNext AI · vendor partner</p>
     </div>
   );
 }

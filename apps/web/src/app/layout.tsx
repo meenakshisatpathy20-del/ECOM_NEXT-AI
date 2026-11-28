@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "EcomNext", template: "%s · EcomNext" },
-  description: "Book, ship, track and manage every order from one place.",
+  title: { default: "EcomNext AI", template: "%s · EcomNext AI" },
+  description: "AI agents that work your courier WhatsApp groups: chasing, proving and checking money, so every stuck shipment is driven to done.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

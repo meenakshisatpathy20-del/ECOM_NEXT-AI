@@ -5,7 +5,7 @@ import { Check, CircleDashed, Clock, Loader2, X } from "lucide-react";
 import { WaitingPanel } from "@/components/home/waiting-panel";
 import { StepCards } from "@/components/home/step-cards";
 import { AgentStrip } from "@/components/home/agent-strip";
-import { BrandLogo, OUR_BRANDS } from "@/components/ui/logo";
+
 import { Badge, Card, DemoBadge } from "@/components/ui/primitives";
 import { getToday, type SlotState, type TodayData } from "@/lib/api";
 import { formatINR } from "@/lib/format";
@@ -36,7 +36,6 @@ function greeting(hour: number) {
   return "Good evening";
 }
 
-const brandSlug = (name: string) => OUR_BRANDS.find((b) => b.name === name)?.slug;
 
 export function TodayView() {
   const { data, error } = useLive(getToday, 30_000);
@@ -103,7 +102,7 @@ export function TodayView() {
 
         <Card className="p-5">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold text-ink">Our brands today</h2>
+            <h2 className="text-[15px] font-semibold text-ink">By store today</h2>
             <span className="text-xs text-muted">Shipped / ordered today</span>
           </div>
           {data.brands.length === 0 ? (
@@ -112,16 +111,9 @@ export function TodayView() {
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {data.brands.slice(0, 5).map((b) => {
                 const done = b.orders ? Math.round((b.shipped / b.orders) * 100) : 0;
-                const slug = brandSlug(b.name);
                 return (
                   <div key={b.name} className="rounded-xl border border-line p-3">
-                    <div className="grid h-10 place-items-center">
-                      {slug ? (
-                        <BrandLogo slug={slug} name={b.name} className="max-h-9" />
-                      ) : (
-                        <span className="text-sm font-semibold text-ink">{b.name}</span>
-                      )}
-                    </div>
+                    <p className="truncate text-sm font-semibold text-ink">{b.name}</p>
                     <div className="mt-3 flex items-baseline justify-between">
                       <span className="text-sm font-semibold tabular-nums text-ink">
                         {b.shipped}/{b.orders}

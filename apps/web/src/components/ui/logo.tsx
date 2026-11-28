@@ -1,36 +1,32 @@
 import Image from "next/image";
 
-/** Official D2C Ecommerce logo (from d2cecommerce.in), with the Logistics product name. */
-export function Logo({ onDark = false, compact = false }: { onDark?: boolean; compact?: boolean }) {
-  if (compact) {
-    return (
-      <span className="flex items-center gap-2.5">
-        <Image src="/brand/d2c-ecommerce.webp" alt="D2C Ecommerce" width={900} height={284} priority className="h-7 w-auto" />
-        <span className="hidden h-6 w-px bg-line sm:block" aria-hidden />
-        <span className="hidden text-[11px] font-semibold uppercase tracking-[0.24em] text-brand-blue-deep sm:block">
-          EcomNext
-        </span>
-      </span>
-    );
-  }
+/** The EcomNext AI mark: a chat bubble with a parcel, for AI agents that work the courier chats. */
+function Mark({ size = 32 }: { size?: number }) {
   return (
-    <div className="inline-flex flex-col items-start gap-1">
-      <span className={onDark ? "rounded-xl bg-white px-3 py-2" : undefined}>
-        <Image
-          src="/brand/d2c-ecommerce.webp"
-          alt="D2C Ecommerce"
-          width={900}
-          height={284}
-          priority
-          className="h-8 w-auto"
-        />
+    <svg width={size} height={size} viewBox="0 0 40 40" aria-hidden className="shrink-0">
+      <defs>
+        <linearGradient id="en-g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#FF7A1A" />
+          <stop offset="1" stopColor="#F2547D" />
+        </linearGradient>
+      </defs>
+      <path d="M8 4h24a6 6 0 0 1 6 6v16a6 6 0 0 1-6 6H17l-7 6v-6H8a6 6 0 0 1-6-6V10a6 6 0 0 1 6-6z" fill="url(#en-g)" />
+      <path d="M12 15l8-4 8 4v9l-8 4-8-4z" fill="#FFF7EE" />
+      <path d="M12 15l8 4 8-4M20 19v9" fill="none" stroke="#F2547D" strokeWidth="1.6" strokeLinejoin="round" />
+      <circle cx="31" cy="9" r="3" fill="#FFD60A" />
+    </svg>
+  );
+}
+
+/** EcomNext AI: the product's own name and mark. */
+export function Logo({ onDark = false, compact = false }: { onDark?: boolean; compact?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-2.5">
+      <Mark size={compact ? 30 : 36} />
+      <span className={`font-display font-bold tracking-tight ${compact ? "text-[19px]" : "text-[23px]"} ${onDark ? "text-white" : "text-navy"}`}>
+        EcomNext <span className={onDark ? "text-brand-yellow" : "text-brand-orange"}>AI</span>
       </span>
-      <span
-        className={`text-[10.5px] font-semibold uppercase tracking-[0.28em] ${onDark ? "text-white/70" : "text-brand-blue-deep"}`}
-      >
-        EcomNext
-      </span>
-    </div>
+    </span>
   );
 }
 
