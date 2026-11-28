@@ -24,9 +24,8 @@ function toBuffer(doc: PDFKit.PDFDocument): Promise<Buffer> {
 }
 
 function wordmark(doc: PDFKit.PDFDocument, x: number, y: number, size: number) {
-  doc.font('Helvetica-Bold').fontSize(size).fillColor(ORANGE).text('D2C', x, y, { continued: true });
-  doc.fillColor(GREEN).text(' ECOMMERCE', { continued: true });
-  doc.fillColor(NAVY).font('Helvetica').fontSize(size * 0.7).text('  LOGISTICS');
+  doc.font('Helvetica-Bold').fontSize(size).fillColor(NAVY).text('EcomNext', x, y, { continued: true });
+  doc.fillColor(ORANGE).text(' AI');
 }
 
 @Injectable()

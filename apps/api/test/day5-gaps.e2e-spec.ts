@@ -56,12 +56,12 @@ describe('Sign-in and the gap fixes (e2e)', () => {
     });
 
     it('refuses a wrong password and a wrong code', async () => {
-      await request(app.getHttpServer()).post('/api/auth/login').send({ email: 'ops@d2c.demo', password: 'nope' }).expect(401);
+      await request(app.getHttpServer()).post('/api/auth/login').send({ email: 'ops@ecomnext.demo', password: 'nope' }).expect(401);
       const login = await request(app.getHttpServer())
         .post('/api/auth/login')
-        .send({ email: 'ops@d2c.demo', password: process.env.DEMO_PASSWORD ?? 'D2C@demo2026' })
+        .send({ email: 'ops@ecomnext.demo', password: process.env.DEMO_PASSWORD ?? 'D2C@demo2026' })
         .expect(200);
-      expect(login.body.sentTo).toMatch(/^op.*@d2c\.demo$/);
+      expect(login.body.sentTo).toMatch(/^op.*@ecomnext\.demo$/);
       const wrong = login.body.demoCode === '000000' ? '111111' : '000000';
       const res = await request(app.getHttpServer()).post('/api/auth/verify').send({ challengeId: login.body.challengeId, code: wrong }).expect(401);
       expect(res.body.message).toMatch(/Wrong code/);
@@ -69,7 +69,7 @@ describe('Sign-in and the gap fixes (e2e)', () => {
 
     it('a used code cannot sign in twice, and the session says who you are', async () => {
       const a = request.agent(app.getHttpServer());
-      const login = await a.post('/api/auth/login').send({ email: 'support@d2c.demo', password: process.env.DEMO_PASSWORD ?? 'D2C@demo2026' }).expect(200);
+      const login = await a.post('/api/auth/login').send({ email: 'support@ecomnext.demo', password: process.env.DEMO_PASSWORD ?? 'D2C@demo2026' }).expect(200);
       const ok = await a.post('/api/auth/verify').send({ challengeId: login.body.challengeId, code: login.body.demoCode }).expect(200);
       expect(ok.headers['set-cookie']?.[0]).toMatch(/d2c_session=.*HttpOnly/);
       await a.post('/api/auth/verify').send({ challengeId: login.body.challengeId, code: login.body.demoCode }).expect(401);
@@ -202,23 +202,23 @@ describe('Passwords (e2e)', () => {
   it('changes your own password, and only an admin can reset someone else’s', async () => {
     const demo = process.env.DEMO_PASSWORD ?? 'D2C@demo2026';
     const prisma = app.get(PrismaService);
-    const finance = await prisma.user.findUniqueOrThrow({ where: { email: 'finance@d2c.demo' } });
+    const finance = await prisma.user.findUniqueOrThrow({ where: { email: 'finance@ecomnext.demo' } });
 
     // Whatever happens below, put the demo password back for the other tests.
     const original = finance.passwordHash;
     onTestFinished(() => prisma.user.update({ where: { id: finance.id }, data: { passwordHash: original } }).then(() => undefined));
 
     const a = request.agent(app.getHttpServer());
-    const login = await a.post('/api/auth/login').send({ email: 'finance@d2c.demo', password: demo }).expect(200);
+    const login = await a.post('/api/auth/login').send({ email: 'finance@ecomnext.demo', password: demo }).expect(200);
     await a.post('/api/auth/verify').send({ challengeId: login.body.challengeId, code: login.body.demoCode }).expect(200);
     await a.post('/api/auth/password').send({ current: 'wrong', next: 'NewPass123' }).expect(401);
     await a.post('/api/auth/password').send({ current: demo, next: 'short' }).expect(400);
     await a.post('/api/auth/password').send({ current: demo, next: 'NewPass123' }).expect(200);
     await a.post('/api/auth/reset-password').send({ userId: finance.id, next: demo }).expect(403); // not an admin
-    await request(app.getHttpServer()).post('/api/auth/login').send({ email: 'finance@d2c.demo', password: 'NewPass123' }).expect(200);
+    await request(app.getHttpServer()).post('/api/auth/login').send({ email: 'finance@ecomnext.demo', password: 'NewPass123' }).expect(200);
 
     const admin = await signedIn(app.getHttpServer()); // founder is ADMIN
     await admin.post('/api/auth/reset-password').send({ userId: finance.id, next: demo }).expect(200);
-    await request(app.getHttpServer()).post('/api/auth/login').send({ email: 'finance@d2c.demo', password: demo }).expect(200);
+    await request(app.getHttpServer()).post('/api/auth/login').send({ email: 'finance@ecomnext.demo', password: demo }).expect(200);
   });
 });

@@ -70,14 +70,14 @@ describe('Day 7-8: roles, alerts, escalation, summary, vendor view (e2e)', () =>
   });
 
   it('roles: support cannot book or cancel, finance cannot book; everyone can read orders', async () => {
-    const support = await teamAgent(app, 'support@d2c.demo');
+    const support = await teamAgent(app, 'support@ecomnext.demo');
     await support.get('/api/orders').expect(200);
     await support.post('/api/shipments').send(order('R1')).expect(403);
     const b = await founder.post('/api/shipments').send(order('R2')).expect(201);
     const s = await prisma.shipment.findUniqueOrThrow({ where: { id: b.body.id } });
     await support.post(`/api/orders/${s.orderId}/cancel`).send({ scope: 'order', reason: 'not allowed' }).expect(403);
     await support.get('/api/payments/summary').expect(403);
-    const finance = await teamAgent(app, 'finance@d2c.demo');
+    const finance = await teamAgent(app, 'finance@ecomnext.demo');
     await finance.post('/api/shipments').send(order('R3')).expect(403);
     await finance.get('/api/payments/summary').expect(200);
   });
@@ -85,7 +85,7 @@ describe('Day 7-8: roles, alerts, escalation, summary, vendor view (e2e)', () =>
   it('the owner of a new problem is alerted once, on the bell and an SMS link, with a link to it', async () => {
     const b = await founder.post('/api/shipments').send(order('A1')).expect(201);
     const brand = await prisma.brand.findUniqueOrThrow({ where: { slug: 'd2c' } });
-    const ops = await prisma.user.findUniqueOrThrow({ where: { email: 'ops@d2c.demo' } });
+    const ops = await prisma.user.findUniqueOrThrow({ where: { email: 'ops@ecomnext.demo' } });
     const s = await prisma.shipment.findUniqueOrThrow({ where: { id: b.body.id } });
     const flag = await prisma.redFlag.create({
       data: { brandId: brand.id, shipmentId: s.id, type: 'NO_SCAN_48H', severity: 'CRITICAL', title: 'No scan for 50 hours', message: 'test', action: 'Send RCA to courier', ownerId: ops.id, dueAt: new Date(Date.now() + HOUR) },
@@ -98,7 +98,7 @@ describe('Day 7-8: roles, alerts, escalation, summary, vendor view (e2e)', () =>
     expect(sent.find((n) => n.channel === 'SMS')?.status).toBe('DEMO');
     expect(sent[0].link).toBe(`/issues/${flag.id}`);
 
-    const opsAgent = await teamAgent(app, 'ops@d2c.demo');
+    const opsAgent = await teamAgent(app, 'ops@ecomnext.demo');
     const bell = await opsAgent.get('/api/notifications/mine').expect(200);
     expect(bell.body.unread).toBeGreaterThan(0);
     expect(sent.find((n) => n.channel === 'APP')?.userId).toBe(ops.id);
@@ -109,7 +109,7 @@ describe('Day 7-8: roles, alerts, escalation, summary, vendor view (e2e)', () =>
   it('an overdue problem climbs the ladder: manager, courier account manager, founder, each once', async () => {
     const b = await founder.post('/api/shipments').send(order('E1')).expect(201);
     const brand = await prisma.brand.findUniqueOrThrow({ where: { slug: 'd2c' } });
-    const ops = await prisma.user.findUniqueOrThrow({ where: { email: 'ops@d2c.demo' }, include: { manager: true } });
+    const ops = await prisma.user.findUniqueOrThrow({ where: { email: 'ops@ecomnext.demo' }, include: { manager: true } });
     const due = new Date();
     const flag = await prisma.redFlag.create({
       data: { brandId: brand.id, shipmentId: b.body.id, type: 'NDR', severity: 'WARNING', title: 'Delivery failed', message: 'test', action: 'Confirm reattempt', ownerId: ops.id, dueAt: due },
@@ -150,12 +150,12 @@ describe('Day 7-8: roles, alerts, escalation, summary, vendor view (e2e)', () =>
     expect(res.body.data).toHaveProperty('codPending');
     const latest = await founder.get('/api/summary/latest').expect(200);
     expect(latest.body.day).toBe(res.body.day);
-    const support = await teamAgent(app, 'support@d2c.demo');
+    const support = await teamAgent(app, 'support@ecomnext.demo');
     await support.post('/api/summary/send-now').expect(403);
     await founder.get('/api/messages').expect(200);
-    const founderUser = await prisma.user.findUniqueOrThrow({ where: { email: 'founder@d2c.demo' } });
+    const founderUser = await prisma.user.findUniqueOrThrow({ where: { email: 'founder@ecomnext.demo' } });
     const email = await prisma.notification.findFirst({ where: { kind: 'DAILY_SUMMARY', channel: 'EMAIL', userId: founderUser.id }, orderBy: { id: 'desc' } });
-    expect(email?.to).toBe('founder@d2c.demo');
+    expect(email?.to).toBe('founder@ecomnext.demo');
   });
 
   it('vendor: signs in by phone, sees only its own warehouse, packs, adds a photo, and is kept out of team screens', async () => {

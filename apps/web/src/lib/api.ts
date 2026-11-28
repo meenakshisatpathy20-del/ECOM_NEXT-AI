@@ -816,3 +816,4 @@ export const demoIncident = () => request<{ parcels: number; incidentId: string 
 export const demoScans = (id: string) => request<IncidentDetail>(`/api/incidents/${id}/demo-scans`, { method: "POST" });
 export type AgentsToday = { bridge: boolean; read: number; said: number; rejected: number; promises: number; incidentsOpen: number; incidentsResolved: number };
 export const getAgentsToday = () => request<AgentsToday>("/api/room/stats");
+export const playDemoChat = () => request<{ ok: boolean; awb: string }>("/api/room/demo-chat", { method: "POST" });

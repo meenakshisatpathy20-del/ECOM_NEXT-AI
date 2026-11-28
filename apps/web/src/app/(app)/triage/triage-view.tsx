@@ -22,13 +22,13 @@ const PARTY: Record<string, string> = { OURS: "Us", COURIER: "Courier", VENDOR: 
 const dot: Record<string, string> = { red: "bg-flag-red", amber: "bg-brand-amber", green: "bg-brand-green", blue: "bg-brand-blue", grey: "bg-faint" };
 const when = (at: string) => new Date(at).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
-const SAMPLE = `27/11/26, 11:41 am - Sakshi Shaw D2c: 375723939877
+const SAMPLE = `27/11/26, 11:41 am - Sakshi (EcomNext): 375723939877
 RSM
-27/11/26, 7:04 pm - Sakshi Shaw D2c: 375731260024 (RSM)
+27/11/26, 7:04 pm - Sakshi (EcomNext): 375731260024 (RSM)
 375731164629
 375731175458
 27/11/26, 7:05 pm - Haritha: Aligned for tomorrow 12 pm
-28/11/26, 2:34 pm - Sakshi Shaw D2c: @~Isha ~ kindly update on status of pickup
+28/11/26, 2:34 pm - Sakshi (EcomNext): @~Isha ~ kindly update on status of pickup
 Shipment is ready(AWB-375683391562)
 28/11/26, 5:46 pm - ~ Isha ~: 80200394713 - is it not yet marked rto getting it update soon`;
 

@@ -58,7 +58,7 @@ describe('Review fixes before go-live (e2e)', () => {
   });
 
   it('a courier switched off is never offered or booked, and comes back when switched on', async () => {
-    const ops = await teamAgent(app, 'ops@d2c.demo');
+    const ops = await teamAgent(app, 'ops@ecomnext.demo');
     await ops.patch('/api/couriers/EKART').send({ active: false }).expect(400); // reason needed
     await ops.patch('/api/couriers/EKART').send({ active: false, reason: 'Account on hold: payment not adjusted' }).expect(200);
     const rates = await founder
@@ -73,22 +73,22 @@ describe('Review fixes before go-live (e2e)', () => {
     expect(res.body.message).toMatch(/switched off/);
     const booked = await founder.post('/api/shipments').send(order('C2')).expect(201);
     expect(booked.body.courierCode).not.toBe('EKART');
-    const support = await teamAgent(app, 'support@d2c.demo');
+    const support = await teamAgent(app, 'support@ecomnext.demo');
     await support.patch('/api/couriers/EKART').send({ active: true }).expect(403);
     await ops.patch('/api/couriers/EKART').send({ active: true }).expect(200);
   });
 
   it('a password reset signs that person out everywhere', async () => {
-    const before = await teamAgent(app, 'support@d2c.demo');
+    const before = await teamAgent(app, 'support@ecomnext.demo');
     await before.get('/api/auth/me').expect(200);
-    const support = await prisma.user.findUniqueOrThrow({ where: { email: 'support@d2c.demo' } });
+    const support = await prisma.user.findUniqueOrThrow({ where: { email: 'support@ecomnext.demo' } });
     const original = support.passwordHash;
     try {
       await founder.post('/api/auth/reset-password').send({ userId: support.id, next: 'Reset1234' }).expect(200);
       const res = await before.get('/api/auth/me').expect(401);
       expect(res.body.message).toMatch(/password was changed/);
       // Changing your own password keeps you signed in on this browser.
-      const fresh = await teamAgent(app, 'support@d2c.demo', 'Reset1234');
+      const fresh = await teamAgent(app, 'support@ecomnext.demo', 'Reset1234');
       await fresh.post('/api/auth/password').send({ current: 'Reset1234', next: 'Again1234' }).expect(200);
       await fresh.get('/api/auth/me').expect(200);
     } finally {
@@ -111,7 +111,7 @@ describe('Review fixes before go-live (e2e)', () => {
   });
 
   it('admins add team members and warehouses; a warehouse contact becomes its vendor sign-in', async () => {
-    const email = `new.${run.toLowerCase()}@d2c.demo`;
+    const email = `new.${run.toLowerCase()}@ecomnext.demo`;
     const phone = `91${String(Date.now()).slice(-8)}`;
     const added = await founder
       .post('/api/settings/team')
@@ -123,8 +123,8 @@ describe('Review fixes before go-live (e2e)', () => {
     await founder.patch(`/api/settings/team/${added.body.id}`).send({ active: false }).expect(200);
     await newbie.get('/api/orders').expect(401);
 
-    const ops = await teamAgent(app, 'ops@d2c.demo');
-    await ops.post('/api/settings/team').send({ name: 'X', email: 'x@d2c.demo', phone: '9111111111', role: 'OPS', password: 'Start1234' }).expect(403);
+    const ops = await teamAgent(app, 'ops@ecomnext.demo');
+    await ops.post('/api/settings/team').send({ name: 'X', email: 'x@ecomnext.demo', phone: '9111111111', role: 'OPS', password: 'Start1234' }).expect(403);
     const code = `T${run.slice(-6)}`;
     const vendorPhone = `980000009${String(Date.now()).slice(-1)}`;
     const w = await ops
@@ -140,7 +140,7 @@ describe('Review fixes before go-live (e2e)', () => {
   });
 
   it('cannot deactivate someone who still owns open problems', async () => {
-    const ops = await prisma.user.findUniqueOrThrow({ where: { email: 'ops@d2c.demo' } });
+    const ops = await prisma.user.findUniqueOrThrow({ where: { email: 'ops@ecomnext.demo' } });
     const brand = await prisma.brand.findUniqueOrThrow({ where: { slug: 'd2c' } });
     const flag = await prisma.redFlag.create({
       data: { brandId: brand.id, type: `TEST_${run}`, severity: 'WARNING', title: 'Owned', message: 'x', ownerId: ops.id },

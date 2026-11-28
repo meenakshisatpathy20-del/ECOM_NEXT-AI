@@ -25,10 +25,10 @@ async function main() {
   const brand = await prisma.brand.upsert({
     where: { slug: 'd2c' },
     update: {},
-    create: { name: 'D2C Ecommerce India', slug: 'd2c' },
+    create: { name: 'EcomNext Demo Store', slug: 'd2c' },
   });
   // Our own collection accounts (demo values; set the real UPI IDs in Payments).
-  if (!brand.payees.length) await prisma.brand.update({ where: { id: brand.id }, data: { payees: ['d2cecommerce@icici', 'D2C Ecommerce India'] } });
+  if (!brand.payees.length) await prisma.brand.update({ where: { id: brand.id }, data: { payees: ['ecomnextdemo@icici', 'EcomNext Demo Store'] } });
 
   // Couriers: all in DEMO mode until live accounts are ready. Xpressbees is the backup.
   for (const c of DEMO_COURIERS) {
@@ -39,15 +39,15 @@ async function main() {
     });
   }
 
-  // Demo team sign-ins: <role>@d2c.demo with DEMO_PASSWORD (default below). Change before real use.
-  const founder = await upsertUser(brand.id, 'Founder', '9000000001', 'founder@d2c.demo', 'ADMIN');
-  const opsManager = await upsertUser(brand.id, 'Ops Manager', '9000000002', 'ops.manager@d2c.demo', 'OPS', founder.id);
-  await upsertUser(brand.id, 'Ops Executive', '9000000003', 'ops@d2c.demo', 'OPS', opsManager.id);
-  await upsertUser(brand.id, 'Support Executive', '9000000004', 'support@d2c.demo', 'SUPPORT', opsManager.id);
-  await upsertUser(brand.id, 'Finance Executive', '9000000005', 'finance@d2c.demo', 'FINANCE', founder.id);
+  // Demo team sign-ins: <role>@ecomnext.demo with DEMO_PASSWORD (default below). Change before real use.
+  const founder = await upsertUser(brand.id, 'Founder', '9000000001', 'founder@ecomnext.demo', 'ADMIN');
+  const opsManager = await upsertUser(brand.id, 'Ops Manager', '9000000002', 'ops.manager@ecomnext.demo', 'OPS', founder.id);
+  await upsertUser(brand.id, 'Ops Executive', '9000000003', 'ops@ecomnext.demo', 'OPS', opsManager.id);
+  await upsertUser(brand.id, 'Support Executive', '9000000004', 'support@ecomnext.demo', 'SUPPORT', opsManager.id);
+  await upsertUser(brand.id, 'Finance Executive', '9000000005', 'finance@ecomnext.demo', 'FINANCE', founder.id);
 
   const warehouses = [
-    { code: 'D2CNOI', name: 'D2C Main Warehouse', address: 'Sector 63', city: 'Noida', state: 'Uttar Pradesh', pincode: '201309', cluster: 'Noida' },
+    { code: 'D2CNOI', name: 'Main Warehouse', address: 'Sector 63', city: 'Noida', state: 'Uttar Pradesh', pincode: '201309', cluster: 'Noida' },
     { code: 'WHFQFV', name: 'Star India', address: 'Govind Nagar, Malad East', city: 'Mumbai', state: 'Maharashtra', pincode: '400097', cluster: 'Mumbai West - Malad' },
     { code: 'WHUY73', name: 'Laxmi Imitation', address: 'Anand Road, Malad West', city: 'Mumbai', state: 'Maharashtra', pincode: '400064', cluster: 'Mumbai West - Malad' },
     { code: 'WHZAE7', name: 'Mundi (Apex Enterprise)', address: 'Marve Road, Malad West', city: 'Mumbai', state: 'Maharashtra', pincode: '400064', cluster: 'Mumbai West - Malad' },

@@ -59,7 +59,7 @@ export class AuthService {
       throw new HttpException('Too many attempts. Try again in 15 minutes.', HttpStatus.TOO_MANY_REQUESTS);
     }
     const user = await this.prisma.user.findFirst({ where: { phone, role: 'VENDOR', active: true } });
-    if (!user) throw new UnauthorizedException('This number is not registered as a vendor. Ask D2C operations to add it.');
+    if (!user) throw new UnauthorizedException('This number is not registered as a vendor. Ask the operations team to add it.');
     // A vendor has no password, so the code is the only lock. Until SMS is connected the
     // code shows on screen, which is safe only for demo numbers, never for a real vendor's.
     if ((process.env.OTP_DELIVERY ?? 'demo') === 'demo' && !isDemoVendorPhone(phone)) {
@@ -78,7 +78,7 @@ export class AuthService {
       throw new HttpException('Too many attempts. Try again in 15 minutes.', HttpStatus.TOO_MANY_REQUESTS);
     }
     const contact = await this.prisma.courierContact.findFirst({ where: { phone, active: true }, orderBy: { createdAt: 'asc' } });
-    if (!contact) throw new UnauthorizedException('This number is not on our courier contact list. Ask D2C operations to add it.');
+    if (!contact) throw new UnauthorizedException('This number is not on our courier contact list. Ask the operations team to add it.');
     if ((process.env.OTP_DELIVERY ?? 'demo') === 'demo' && !isDemoPartnerPhone(phone)) {
       throw new HttpException('Sign-in by SMS starts once SMS is connected. Until then, only demo numbers can sign in.', HttpStatus.SERVICE_UNAVAILABLE);
     }
@@ -89,7 +89,7 @@ export class AuthService {
         data: { brandId: contact.brandId, name: contact.name, phone, role: 'COURIER', courierCode: contact.courierCode, createdAt: now },
       });
     } else if (!user.active) {
-      throw new UnauthorizedException('This login is switched off. Ask D2C operations.');
+      throw new UnauthorizedException('This login is switched off. Ask the operations team.');
     }
     return this.challenge(user.id, `+91 ${phone.slice(0, 2)}••••••${phone.slice(-2)}`, now);
   }

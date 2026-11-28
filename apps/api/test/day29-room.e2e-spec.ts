@@ -103,4 +103,11 @@ describe('Day 29: Resolve Hub room and incidents (e2e)', () => {
     expect(inc.status).toBe('ESCALATED');
     expect(inc.result).toMatch(/still not scanned/);
   });
+  it('one click plays a demo chat through the real agents', async () => {
+    const r = await founder.post('/api/room/demo-chat').expect(200);
+    expect(r.body.awb).toBeTruthy();
+    const feed = (await founder.get('/api/room/XPRESSBEES').expect(200)).body;
+    const agents = feed.messages.filter((m: { party: string }) => m.party === 'AGENT').map((m: { agent: string }) => m.agent);
+    expect(agents).toEqual(expect.arrayContaining(['TRIAGE', 'CHASER', 'PROOF']));
+  });
 });

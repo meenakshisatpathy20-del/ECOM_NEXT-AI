@@ -120,7 +120,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="min-h-screen lg:pl-[248px]">
         {/* Desktop menu */}
         <aside className="fixed inset-y-0 left-0 z-40 hidden w-[248px] flex-col overflow-hidden bg-gradient-to-b from-[#1F4FD1] to-[#1A3AA8] px-3 py-4 lg:flex">
-          <div aria-hidden className="pointer-events-none absolute -right-20 top-[42%] size-40 rounded-full bg-brand-yellow/90" />
+          <div aria-hidden className="pointer-events-none absolute -right-14 bottom-28 size-28 rounded-full bg-brand-yellow/80" />
           <div aria-hidden className="pointer-events-none absolute -bottom-20 -left-16 size-48 rounded-full bg-brand-pink/40 blur-2xl" />
           <Link href="/" className="relative mb-6 block px-2 py-1.5" aria-label="Home">
             <Logo compact onDark />

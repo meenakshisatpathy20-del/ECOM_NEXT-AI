@@ -7,7 +7,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Badge } from "@/components/ui/primitives";
-import { getRoom, getRooms, postToRoom, type RoomMessage, roomPhotoUrl } from "@/lib/api";
+import { getRoom, getRooms, playDemoChat, postToRoom, type RoomMessage, roomPhotoUrl } from "@/lib/api";
 import { shrinkPhoto } from "@/lib/photo";
 import { useLive } from "@/lib/use-live";
 
@@ -83,7 +83,7 @@ export function RoomView() {
   const [err, setErr] = useState<string | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const room = list?.rooms.find((r) => r.code === code);
-  const people = [...(feed?.contacts ?? []).map((c) => c.name.replace(/\s*\(demo\)$/, "")), "Sakshi Shaw D2c"];
+  const people = [...(feed?.contacts ?? []).map((c) => c.name.replace(/\s*\(demo\)$/, "")), "Sakshi (EcomNext)"];
   const who = sender || people[0] || "Courier";
 
   useEffect(() => {
@@ -158,7 +158,32 @@ export function RoomView() {
           )}
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto bg-[#EFE7DC] bg-[radial-gradient(rgba(16,24,40,0.05)_1px,transparent_1px)] [background-size:18px_18px] px-4 py-5">
-          {feed && !feed.messages.length ? <p className="mt-10 text-center text-[13px] text-ink-2">No messages yet. Post as the courier or as our team below.</p> : null}
+          {feed && !feed.messages.length ? (
+            <div className="mx-auto mt-10 max-w-sm rounded-3xl bg-white/90 p-6 text-center shadow-[0_6px_20px_rgba(16,24,40,0.08)]">
+              <p className="font-display text-[17px] font-bold text-navy">Watch the agents work</p>
+              <p className="mt-1.5 text-[13px] text-ink-2">Play a short courier chat through the real agents, or post below as the courier or as our team.</p>
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                disabled={busy}
+                onClick={async () => {
+                  setBusy(true);
+                  setErr(null);
+                  try {
+                    await playDemoChat();
+                    await refresh();
+                  } catch (x) {
+                    setErr((x as Error).message);
+                  } finally {
+                    setBusy(false);
+                  }
+                }}
+                className="mt-4 rounded-full bg-[#0F7A45] px-5 py-2 text-[13.5px] font-semibold text-white shadow-sm disabled:opacity-60"
+              >
+                {busy ? "Playing…" : "Play the demo chat"}
+              </motion.button>
+            </div>
+          ) : null}
           <AnimatePresence initial={false}>
             {(feed?.messages ?? []).map((m) => (
               <motion.div
