@@ -12,7 +12,7 @@ services:
     runtime: node
     region: singapore
     plan: free
-    branch: main
+    branch: submission
     autoDeploy: true
     buildCommand: pnpm install --frozen-lockfile && pnpm run build
     startCommand: pnpm start
