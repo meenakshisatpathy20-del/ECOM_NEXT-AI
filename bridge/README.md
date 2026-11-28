@@ -4,7 +4,8 @@ Links a spare company WhatsApp number to EcomNext AI. Messages in each courier
 group reach the agents; their replies are posted back in the group.
 
 1. Name each group after its courier, e.g. **EcomNext × Xpressbees**, and add the company number to it.
-2. On a laptop or server with Node 20+:
+2. Windows: double-click **`bridge/start.cmd`** and paste your EcomNext link and the bridge token when asked.
+   Mac or Linux: run `bridge/start.sh`. Or by hand, with Node 20+:
    ```bash
    cd bridge && npm install
    ```

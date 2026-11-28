@@ -814,3 +814,5 @@ export const getIncident = (id: string) => request<IncidentDetail>(`/api/inciden
 export const approveIncident = (id: string) => request<IncidentDetail>(`/api/incidents/${id}/approve`, { method: "POST" });
 export const demoIncident = () => request<{ parcels: number; incidentId: string | null }>("/api/incidents/demo/scenario", { method: "POST" });
 export const demoScans = (id: string) => request<IncidentDetail>(`/api/incidents/${id}/demo-scans`, { method: "POST" });
+export type AgentsToday = { bridge: boolean; read: number; said: number; rejected: number; promises: number; incidentsOpen: number; incidentsResolved: number };
+export const getAgentsToday = () => request<AgentsToday>("/api/room/stats");

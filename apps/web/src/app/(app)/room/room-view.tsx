@@ -56,7 +56,7 @@ function Bubble({ m }: { m: RoomMessage }) {
   const ours = m.party === "OURS";
   return (
     <div className={clsx("flex", ours ? "justify-end" : "justify-start")}>
-      <div className={clsx("max-w-[70%] px-3.5 py-2 shadow-[0_2px_6px_rgba(16,24,40,0.08)]", ours ? "rounded-2xl rounded-br-md bg-[#D9FDD3]" : "rounded-2xl rounded-bl-md bg-white")}>
+      <div className={clsx("max-w-[85%] px-3.5 py-2 sm:max-w-[70%] shadow-[0_2px_6px_rgba(16,24,40,0.08)]", ours ? "rounded-2xl rounded-br-md bg-[#D9FDD3]" : "rounded-2xl rounded-bl-md bg-white")}>
         <p className={clsx("text-[12px] font-semibold", ours ? "text-[#0e6e05]" : "text-brand-orange-dark")}>{m.sender}</p>
         {m.photoId ? (
           // eslint-disable-next-line @next/next/no-img-element
@@ -72,7 +72,7 @@ function Bubble({ m }: { m: RoomMessage }) {
 export function RoomView() {
   const params = useSearchParams();
   const router = useRouter();
-  const { data: list } = useLive(getRooms, 15_000);
+  const { data: list } = useLive(getRooms, 5_000);
   const code = (params.get("c") ?? "XPRESSBEES").toUpperCase();
   const load = useCallback(() => getRoom(code), [code]);
   const { data: feed, refresh } = useLive(load, 4_000);
@@ -114,7 +114,16 @@ export function RoomView() {
 
   return (
     <div className="grid gap-4 xl:grid-cols-[240px_minmax(0,1fr)_300px]">
-      <aside className="rounded-3xl border border-line bg-white p-3 shadow-[0_4px_14px_rgba(16,24,40,0.05)]">
+      {/* Phone and tablet: the groups as chips above the chat. */}
+      <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 xl:hidden">
+        {(list?.rooms ?? []).map((r) => (
+          <button key={r.code} onClick={() => router.replace(`/room?c=${r.code}`)} className={clsx("shrink-0 rounded-full px-3 py-1.5 text-[13px] font-semibold", r.code === code ? "bg-[#0F7A45] text-white" : "bg-white text-ink-2 ring-1 ring-line")}>
+            {r.name}
+            {r.openCases ? <span className="ml-1 opacity-80">· {r.openCases}</span> : null}
+          </button>
+        ))}
+      </div>
+      <aside className="hidden rounded-3xl border border-line bg-white p-3 shadow-[0_4px_14px_rgba(16,24,40,0.05)] xl:block">
         <p className="px-2 pb-2 text-[12px] font-semibold uppercase tracking-wide text-faint">Courier groups</p>
         <ul className="space-y-0.5">
           {(list?.rooms ?? []).map((r) => (
@@ -131,7 +140,7 @@ export function RoomView() {
         </ul>
       </aside>
 
-      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="flex h-[calc(100vh-7rem)] min-h-[560px] flex-col overflow-hidden rounded-3xl border border-line shadow-[0_10px_30px_rgba(16,24,40,0.08)]">
+      <motion.section initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.35 }} className="flex h-[calc(100vh-7rem)] min-h-[560px] min-w-0 flex-col overflow-hidden rounded-3xl border border-line shadow-[0_10px_30px_rgba(16,24,40,0.08)]">
         <header className="flex items-center gap-3 bg-gradient-to-r from-[#0F7A45] to-[#128C7E] px-5 py-3.5 text-white">
           <div className="min-w-0 flex-1">
             <h1 className="truncate text-[16px] font-semibold">EcomNext × {room?.name ?? code}</h1>
@@ -212,7 +221,7 @@ export function RoomView() {
         </form>
       </motion.section>
 
-      <aside className="space-y-4">
+      <aside className="min-w-0 space-y-4">
         <div className="rounded-3xl border border-line bg-white p-4 shadow-[0_4px_14px_rgba(16,24,40,0.05)]">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-faint">Open cases · {room?.name ?? code}</p>
           <ul className="mt-2 space-y-2">
@@ -245,6 +254,17 @@ export function RoomView() {
             {feed && !feed.incidents.length ? <li className="text-[13px] text-muted">None open.</li> : null}
           </ul>
         </div>
+        {feed && !feed.bridge ? (
+          <div className="rounded-3xl border border-[#0F7A45]/25 bg-[#EEF8F1] p-4 text-[12.5px] text-ink-2 shadow-[0_4px_14px_rgba(16,24,40,0.05)]">
+            <p className="text-[12px] font-semibold uppercase tracking-wide text-[#0F7A45]">Connect WhatsApp</p>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-4">
+              <li>Add a spare company number to each courier group, named like “EcomNext × {room?.name ?? "Xpressbees"}”.</li>
+              <li>On a laptop, open the <b>bridge</b> folder of the code and run <b>start.cmd</b>.</li>
+              <li>Scan the QR with that phone: WhatsApp → Linked devices.</li>
+            </ol>
+            <p className="mt-2">This room then shows <b>Live WhatsApp</b> and the agents reply in the real group. Until then, post from the panel below.</p>
+          </div>
+        ) : null}
         <div className="rounded-3xl border border-line bg-white p-4 shadow-[0_4px_14px_rgba(16,24,40,0.05)] text-[12.5px] text-ink-2">
           <p className="flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-wide text-faint">
             <ShieldCheck size={14} /> Guardrails

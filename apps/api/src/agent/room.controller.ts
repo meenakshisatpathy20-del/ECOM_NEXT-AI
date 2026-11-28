@@ -43,6 +43,11 @@ export class RoomController {
     return this.room.outbox();
   }
 
+  @Get('stats')
+  stats() {
+    return this.room.stats();
+  }
+
   @Get('photos/:id')
   async photo(@Param('id') id: string, @Res() res: { setHeader: (k: string, v: string) => void; end: (b: Buffer) => void }) {
     const p = await this.room.photo(id);
