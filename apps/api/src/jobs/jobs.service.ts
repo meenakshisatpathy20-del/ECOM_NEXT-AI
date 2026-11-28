@@ -1,6 +1,8 @@
 import { Injectable, Logger, type OnApplicationBootstrap } from '@nestjs/common';
 import { Interval } from '@nestjs/schedule';
 import { AgentService } from '../agent/agent.service.js';
+import { RoomService } from '../agent/room.service.js';
+import { IncidentsService } from '../incidents/incidents.service.js';
 import { AlertsService } from '../alerts/alerts.service.js';
 import { IssuesService } from '../issues/issues.service.js';
 import { PickupsService } from '../pickups/pickups.service.js';
@@ -37,6 +39,8 @@ export class JobsService implements OnApplicationBootstrap {
     private readonly watchdog: WatchdogService,
     private readonly scorecards: ScorecardsService,
     private readonly agent: AgentService,
+    private readonly room: RoomService,
+    private readonly incidents: IncidentsService,
   ) {}
 
   private scoredAt = 0;
@@ -81,9 +85,13 @@ export class JobsService implements OnApplicationBootstrap {
       this.scoredAt = now.getTime();
     }
     const issues = await this.issues.run(now);
+    // Many stuck parcels become one incident; approved fixes are checked against the scans.
+    const incidents = await this.incidents.run(now);
+    // What the watch clock did is also said in the courier's group.
+    const room = await this.room.clockTick(now);
     // The agent's 9 am and 6 pm pending lists to every courier.
     const agent = await this.agent.routines(now);
     const alerts = await this.alerts.run(now);
-    return { pickups, tracking, watchdog, issues, agent, alerts };
+    return { pickups, tracking, watchdog, issues, incidents, room, agent, alerts };
   }
 }

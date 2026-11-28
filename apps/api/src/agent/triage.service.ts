@@ -8,6 +8,7 @@ import { IssuesService } from '../issues/issues.service.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { AGENT_NAME } from './agent.service.js';
 import { llmTriage } from './llm.js';
+import { RoomService } from './room.service.js';
 import { type ChatLine, cleanName, looksLikeAwb, parseChat, type Party, read, type Reading, typeForStatus } from './triage.js';
 import { timeLabel } from './when.js';
 
@@ -26,13 +27,15 @@ export const TriageSchema = z.object({
 export const GroupMessageSchema = z.object({
   courierCode: z.string().trim().toUpperCase().optional(),
   sender: z.string().trim().min(1).max(80),
-  text: z.string().trim().min(1).max(4000),
+  text: z.string().trim().max(4000).default(''),
+  /** A photo sent with the message (data URL), e.g. a "warehouse closed" shutter. */
+  photo: z.string().max(8_000_000).optional(),
   at: z.coerce.date().optional(),
-});
+}).refine((m) => m.text.length > 0 || !!m.photo, 'Send a message or a photo');
 
 type Actor = { id: string; name: string; role: string };
 type Ship = Prisma.ShipmentGetPayload<{ include: { order: true; courier: true } }>;
-type Line = ChatLine & { party: Party };
+type Line = ChatLine & { party: Party; photoId?: string | null };
 export type TriageItem = { at: Date; sender: string; party: Party; text: string; kind: string; did: string[]; tone: 'red' | 'amber' | 'green' | 'blue' | 'grey'; href?: string };
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -52,6 +55,7 @@ export class TriageService {
     private readonly prisma: PrismaService,
     private readonly brands: BrandService,
     private readonly issues: IssuesService,
+    private readonly room: RoomService,
   ) {}
 
   async triage(input: z.infer<typeof TriageSchema>, actor: Actor, now = new Date()) {
@@ -68,7 +72,7 @@ export class TriageService {
   }
 
   /** One live message from the WhatsApp (or Telegram) bridge. */
-  async groupMessage(m: z.infer<typeof GroupMessageSchema>, now = new Date()) {
+  async groupMessage(m: z.infer<typeof GroupMessageSchema>, now = new Date(), source: 'WEBHOOK' | 'PANEL' = 'WEBHOOK') {
     const brandId = await this.brands.currentBrandId();
     const courier = m.courierCode ? await this.prisma.courier.findUnique({ where: { code: m.courierCode } }) : null;
     const who = await this.people(brandId, courier?.code ?? null, []);
@@ -76,7 +80,10 @@ export class TriageService {
     // Cases it opens belong to the ops owner, as if they had filed them.
     const owner = await this.brands.ownerFor('OPS');
     if (!owner) throw new BadRequestException('No active ops team member to own the cases');
-    return this.process(brandId, [{ sender, sentAt: m.at ?? now, body: m.text, party: who(sender) }], courier, 'WEBHOOK', { id: owner.id, name: owner.name, role: 'OPS' }, now);
+    const photoId = m.photo ? await this.room.savePhoto(brandId, m.photo) : null;
+    // A photo alone in a pickup chat is most often the "closed" proof.
+    const body = m.text || (photoId ? 'Pickup attempted, warehouse closed (photo)' : '');
+    return this.process(brandId, [{ sender, sentAt: m.at ?? now, body, party: who(sender), photoId }], courier, source, { id: owner.id, name: owner.name, role: 'OPS' }, now);
   }
 
   /**
@@ -138,6 +145,8 @@ export class TriageService {
           readBy = 'AI';
         }
       }
+      // "checking", "ok ji" from the courier right after an ask is their answer to it, not small talk.
+      if (r.kind === 'INFO' && !r.refs.length && (l.party === 'COURIER' || l.party === 'UNKNOWN') && context) r = { ...r, kind: 'REPLY' };
       const own = r.refs.length > 0;
       const refs = own ? r.refs : context && l.sentAt.getTime() - context.at.getTime() < 24 * HOUR && ['PROMISE', 'DONE', 'CLAIM', 'REPLY'].includes(r.kind) ? context.refs : [];
       if (own) context = { refs: r.refs, at: l.sentAt };
@@ -217,9 +226,14 @@ export class TriageService {
           unmatched,
           readBy,
           hash,
+          photoId: l.photoId ?? null,
           createdAt: now,
         },
       });
+      // Live from the group: the agents answer in the room (an imported export is history, not answered).
+      if ((source === 'WEBHOOK' || source === 'PANEL') && courier) {
+        await this.room.afterLine({ brandId, courier, sender: l.sender, party: l.party, body: l.body, sentAt: l.sentAt, reading: r, readBy, refs, flagIds, photoId: l.photoId ?? null, now }).catch((e) => this.log.warn(`Room: ${(e as Error).message}`));
+      }
       items.push({
         at: l.sentAt,
         sender: l.sender,

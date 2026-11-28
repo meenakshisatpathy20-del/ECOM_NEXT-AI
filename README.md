@@ -1,16 +1,44 @@
-# EcomNext AI · D2C Logistics
+# EcomNext AI
 
-Shipping platform for D2C Ecommerce India: book, ship, track and manage every order from one place, across every courier, with an owner on every step and red flags raised automatically. **EcomNext AI** is the agent layer on top: AI agents that sit in the courier WhatsApp groups and do the chasing, proving and money checks, so every stuck shipment is driven to done.
+**AI agents that sit in your courier WhatsApp groups and do the chasing, proving and money checks, so every stuck shipment is driven to done.**
 
-## KartAI · Code to Cart buildathon (28–29 Nov 2026)
+Built for **KartAI × Code to Cart** (AI × E-commerce). Team: Meenakshi Satpathy.
 
-One codebase runs our own D2C logistics and this submission. The commit history shows what was built when.
+## The problem
+
+Indian D2C brands coordinate couriers in WhatsApp groups: AWB lists typed by hand, “gentle reminder” for days, “aligned for tomorrow” that nobody holds anyone to, “warehouse closed” excuses nobody checks, and “payment done” screenshots nobody verifies. Our own parcels sat 6 to 10 days unpicked; one order paid to a wrong QR, refunded the same day, still shipped.
+
+## What EcomNext AI does
+
+| Agent | Job | Where you see it |
+| --- | --- | --- |
+| **Triage** | Reads every group message and photo (Hindi or English), finds the AWBs, files the ask, promise or excuse on its case | Resolve Hub, Chat import |
+| **Chaser** | Replies in the group, asks the named person for a time, holds them to it; “checking” does not stop the chase; two broken promises go to their manager | Resolve Hub |
+| **Proof** | Checks a “warehouse closed” claim: the photo’s own time, the vendor’s hours, and what the photo shows. Closes cases only on a scan | Resolve Hub, the issue |
+| **Payment** | Nothing ships until the money is in our own account and not refunded; catches wrong-QR “I paid” screenshots | Payments, Orders |
+| **Incidents** | Many stuck parcels become one incident with a ranked cause and its evidence; a person approves one fix; the pickup scans decide Resolved or Escalated | Incidents |
+
+**AI reads, code decides.** The AI reads messages, photos and screenshots and words the replies; plain rules decide deadlines, whose turn it is and every action, and show confidence as High, Medium or Not sure. No agent refunds money or cancels a paid order.
+
+## Try it in 2 minutes
+
+1. Sign in (see *Sign-in* below), open **Resolve Hub** → Xpressbees.
+2. Post as *Sakshi Shaw D2c*: `kindly update on pickup <an AWB from Orders>`.
+3. Post as the courier: `pickup attempted, warehouse band tha` with a photo. Triage files it, Proof checks it, Chaser answers in the group.
+4. Open **Incidents** → *Load the demo scenario* → *Approve and run the fix* → *Demo courier: send the pickup scans*. It turns Resolved only when every parcel is scanned.
+5. Open **Payments** → *Customer says I paid*, order `18910`: a wrong-QR payment is called out.
+
+Live WhatsApp: run the bridge in `bridge/` with a spare company number (see `bridge/README.md`); without it the room shows **Simulated group** and messages are posted from the in-app panel.
+
+## Built during the buildathon (28–29 Nov 2026)
+
+The commit history shows what was built when.
 
 | When | What |
 | --- | --- |
-| Before the buildathon (14–27 Nov) | The D2C Logistics engine: booking across 8 couriers, labels, pickups, tracking, issues with owners and promises, reminders and escalation, courier and vendor apps, courier scorecards, the ops agent chat |
-| Day 1 · 28 Nov | Triage agent (reads courier WhatsApp chats, files every AWB, ask, promise and excuse on its case) and the Resolve Hub ledger; Payment agent (nothing ships until the money is in our own account and not refunded; checks "I paid" screenshots); walkthrough fixes |
-| Day 2 · 29 Nov | Agents working inside the courier WhatsApp group; Proof agent (photo checks, closes only on a scan); incidents with one root cause and a verified fix |
+| Before 28 Nov | The EcomNext shipping platform: booking across 8 couriers, labels, pickups, tracking, issues with owners and promises, reminders and escalation, courier and vendor apps, courier scorecards |
+| 28 Nov | Triage agent and its ledger; Payment agent; walkthrough fixes; loopholes closed (no stalling the chase, no partial payment passing as full) |
+| 29 Nov | Resolve Hub room with the agents in the courier group; Chaser replies; Proof agent with photo checks; Incidents with ranked cause and checked fix; WhatsApp bridge |
 
 AI tools were used while building, as the rules allow.
 

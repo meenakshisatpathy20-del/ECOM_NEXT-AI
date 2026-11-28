@@ -2,6 +2,10 @@ import { Module } from '@nestjs/common';
 import { AgentController } from '../agent/agent.controller.js';
 import { AgentService } from '../agent/agent.service.js';
 import { TriageService } from '../agent/triage.service.js';
+import { RoomService } from '../agent/room.service.js';
+import { RoomController } from '../agent/room.controller.js';
+import { IncidentsService } from '../incidents/incidents.service.js';
+import { IncidentsController } from '../incidents/incidents.controller.js';
 import { AlertsModule } from '../alerts/alerts.module.js';
 import { CouriersModule } from '../couriers/couriers.module.js';
 import { IssuesController } from '../issues/issues.controller.js';
@@ -22,8 +26,8 @@ import { WatchdogService } from './watchdog.service.js';
 
 @Module({
   imports: [CouriersModule, ShipmentsModule, AlertsModule],
-  controllers: [TodayController, VendorController, IssuesController, PartnerController, ScorecardsController, AgentController],
-  providers: [PickupsService, TrackingService, JobsService, WatchdogService, TodayService, VendorService, IssuesService, PartnerService, ScorecardsService, AgentService, TriageService],
+  controllers: [TodayController, VendorController, IssuesController, PartnerController, ScorecardsController, AgentController, RoomController, IncidentsController],
+  providers: [PickupsService, TrackingService, JobsService, WatchdogService, TodayService, VendorService, IssuesService, PartnerService, ScorecardsService, AgentService, TriageService, RoomService, IncidentsService],
   exports: [JobsService],
 })
 export class JobsModule {}
