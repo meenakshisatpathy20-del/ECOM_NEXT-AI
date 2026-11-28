@@ -116,7 +116,9 @@ export class ShipmentsService {
     // A blocked order is kept in Orders on hold; it books by itself when the money arrives.
     let paid: GuardResult | null = null;
     if (guardOn()) {
-      paid = await this.ledger.check(brandId, input.orderNumber, { paymentMode: input.paymentMode, orderValue: input.orderValue, codAdvance: advance });
+      // The order's own value wins over a lower one typed at booking, so a partial payment cannot pass as full.
+      const value = Math.max(input.orderValue, Number(existing?.orderValue ?? 0));
+      paid = await this.ledger.check(brandId, input.orderNumber, { paymentMode: input.paymentMode, orderValue: value, codAdvance: advance });
       if (paid.status !== 'VERIFIED' && paid.status !== 'NOT_NEEDED') {
         const held = await this.prisma.order.upsert({
           where: { brandId_orderNumber: { brandId, orderNumber: input.orderNumber } },

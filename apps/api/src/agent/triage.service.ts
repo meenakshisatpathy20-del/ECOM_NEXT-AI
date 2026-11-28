@@ -13,6 +13,8 @@ import { timeLabel } from './when.js';
 
 const HOUR = 3600_000;
 const MAX_MESSAGES = 600;
+/** The AI reads at most this many messages per import; the rest are filed by the rules alone, so a long export stays fast. */
+const MAX_AI_READS = 40;
 
 export const TriageSchema = z.object({
   text: z.string().trim().min(2, 'Paste the chat or a message').max(500_000),
@@ -84,7 +86,7 @@ export class TriageService {
    */
   private async people(brandId: string, courierCode: string | null, ourNames: string[]) {
     const [team, contacts, vendors] = await Promise.all([
-      this.prisma.user.findMany({ where: { brandId, active: true, role: { notIn: ['VENDOR', 'COURIER'] } }, select: { name: true } }),
+      this.prisma.user.findMany({ where: { brandId, active: true, role: { notIn: ['VENDOR', 'COURIER'] } }, select: { name: true, phone: true } }),
       this.prisma.courierContact.findMany({ where: { brandId, active: true }, select: { name: true, phone: true } }),
       this.prisma.warehouse.findMany({ where: { brandId }, select: { contactName: true, contactPhone: true, name: true } }),
     ]);
@@ -92,11 +94,14 @@ export class TriageService {
     const teamFirst = new Set([...team.map((u) => first(u.name)), ...ourNames.map(first)].filter((n) => n.length > 2 && !['ops', 'founder', 'support', 'finance'].includes(n)));
     const ourFull = new Set(ourNames);
     const courierFirst = new Set(contacts.map((c) => first(c.name)));
-    const phones = new Map<string, Party>([...contacts.map((c) => [c.phone, 'COURIER'] as const), ...vendors.map((v) => [v.contactPhone, 'VENDOR'] as const)]);
+    // A phone number is proof of who is writing; a name is only a hint (anyone can call themselves "D2C").
+    const phones = new Map<string, Party>([...contacts.map((c) => [c.phone, 'COURIER'] as const), ...vendors.map((v) => [v.contactPhone, 'VENDOR'] as const), ...team.map((u) => [u.phone, 'OURS'] as const)]);
     return (sender: string): Party => {
       const s = sender.toLowerCase();
       const digits = sender.replace(/\D/g, '').slice(-10);
       if (digits.length === 10 && phones.has(digits)) return phones.get(digits)!;
+      // A known courier person's name wins over a "D2C" in the name.
+      if (courierFirst.has(first(sender)) && !ourFull.has(s)) return 'COURIER';
       if (ourFull.has(s) || /\bd2c\b|ecomnext|d2c ?mall/i.test(sender) || teamFirst.has(first(sender))) return 'OURS';
       if (vendors.some((v) => s.includes(v.name.toLowerCase()))) return 'VENDOR';
       if (courierFirst.has(first(sender))) return 'COURIER';
@@ -112,6 +117,7 @@ export class TriageService {
     const unmatchedAll = new Set<string>();
     let promises = 0;
     let skipped = 0;
+    let aiReads = 0;
     // A reply like "Aligned for tomorrow" names no AWB: it answers the last list in the chat.
     let context: { refs: string[]; at: Date } | null = await this.lastContext(brandId, courier?.code ?? null, lines[0]?.sentAt ?? now);
 
@@ -125,7 +131,7 @@ export class TriageService {
       }
       let r: Reading = read(l.body, l.sentAt);
       let readBy = 'RULES';
-      if (r.kind === 'INFO' && l.body.length >= 12) {
+      if (r.kind === 'INFO' && l.body.length >= 12 && aiReads++ < MAX_AI_READS) {
         const ai = await llmTriage(l.body, l.sentAt).catch((e) => (this.log.warn(`AI triage failed: ${(e as Error).message}`), null));
         if (ai) {
           r = { ...r, ...ai, refs: r.refs };

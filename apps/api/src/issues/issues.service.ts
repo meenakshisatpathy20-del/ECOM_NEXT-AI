@@ -28,6 +28,10 @@ import {
 } from './issue-rules.js';
 
 const HOUR = 3600_000;
+/** After this many missed promises a new promised time no longer pauses the reminders. */
+const MAX_PROMISES_BROKEN = 2;
+/** "Done" without a scan: the scan must show within this long, or it counts as a broken promise. */
+const DONE_GRACE_HOURS = 2;
 const partyEnum = z.enum(['OURS', 'COURIER', 'VENDOR', 'CUSTOMER']);
 const when = z.coerce.date();
 
@@ -243,6 +247,11 @@ export class IssuesService {
         body: `Promise missed: "${f.promiseText ?? 'promised time'}" by ${fmt(f.promiseAt!)}. Still waiting on ${this.turnPerson(f)}.`,
         at: now,
       });
+      // "Kal tak" every day is not an answer: from the second broken promise, the manager hears of it.
+      const broken = f.promisesBroken + 1;
+      if (broken >= MAX_PROMISES_BROKEN && (f.waitingOn === 'COURIER' || f.waitingOn === 'VENDOR')) {
+        await this.toManager({ ...f, promisesBroken: broken, waitingSince: now }, brandId, 0, now, `broke ${broken} promises`);
+      }
     }
     return due.length;
   }
@@ -340,7 +349,7 @@ export class IssuesService {
   }
 
   /** Ignored twice: the courier's manager hears about it; for a vendor, our owner and their manager do. */
-  private async toManager(f: Flag, brandId: string, ignored: number, now: Date) {
+  private async toManager(f: Flag, brandId: string, ignored: number, now: Date, why = `ignored ${ignored} reminders`) {
     const link = `/issues/${f.id}`;
     if (f.waitingOn === 'COURIER' && f.courierContact) {
       const boss = await this.prisma.courierContact.findFirst({
@@ -353,13 +362,13 @@ export class IssuesService {
           name: boss.name,
           kind: 'ISSUE_ESCALATED',
           title: `${f.courierContact.name} has not answered: ${f.title}`,
-          body: `${f.courierContact.name} ignored ${ignored} reminders on "${f.title}". Please take it over.`,
+          body: `${f.courierContact.name} ${why} on "${f.title}". Please take it over.`,
           link: '/p',
-          dedupeKey: `ignored:${f.id}:${f.waitingSince!.getTime()}`,
+          dedupeKey: `ignored:${f.id}:${f.waitingSince!.getTime()}:${f.promisesBroken}`,
           now,
         });
         await this.prisma.redFlag.update({ where: { id: f.id }, data: { courierContactId: boss.id } });
-        await this.event(f.id, { kind: 'ESCALATED', actorName: 'EcomNext', actorParty: 'SYSTEM', body: `${f.courierContact.name} ignored ${ignored} reminders. Handed to ${boss.name} (${ROLE_LABEL[boss.role]}).`, at: now });
+        await this.event(f.id, { kind: 'ESCALATED', actorName: 'EcomNext', actorParty: 'SYSTEM', body: `${f.courierContact.name} ${why}. Handed to ${boss.name} (${ROLE_LABEL[boss.role]}).`, at: now });
         return;
       }
     }
@@ -372,13 +381,13 @@ export class IssuesService {
         to: owner.name,
         kind: 'ISSUE_ESCALATED',
         title: `No answer from ${this.turnPerson(f)}: ${f.title}`,
-        body: `${ignored} reminders ignored. Call them and log the call on the issue, or switch courier.`,
+        body: `${this.turnPerson(f)} ${why}. Call them and log the call on the issue, or switch courier.`,
         link,
-        dedupeKey: `ignored:${f.id}:${f.waitingSince!.getTime()}:owner`,
+        dedupeKey: `ignored:${f.id}:${f.waitingSince!.getTime()}:${f.promisesBroken}:owner`,
         now,
       });
     }
-    await this.event(f.id, { kind: 'ESCALATED', actorName: 'EcomNext', actorParty: 'SYSTEM', body: `${ignored} reminders ignored by ${this.turnPerson(f)}. ${owner?.name ?? 'Our team'} alerted to call and log it.`, at: now });
+    await this.event(f.id, { kind: 'ESCALATED', actorName: 'EcomNext', actorParty: 'SYSTEM', body: `${this.turnPerson(f)} ${why}. ${owner?.name ?? 'Our team'} alerted to call and log it.`, at: now });
   }
 
   // ---------- Inbox ----------
@@ -860,13 +869,7 @@ export class IssuesService {
     if (a.kind === 'PROMISE' && (!a.promiseAt || a.promiseAt <= now)) throw new BadRequestException('Pick a time in the future');
     const body = a.kind === 'DONE' ? `Done: ${a.body}` : a.body;
     await this.event(id, { kind: 'PARTNER_REPLY', actorId: actor.id, actorName: `${actor.name} (${this.courierOf(f)?.name})`, actorParty: 'COURIER', body, via: 'APP', promiseAt: a.kind === 'PROMISE' ? a.promiseAt : null, at: now });
-    await this.prisma.redFlag.update({
-      where: { id },
-      data:
-        a.kind === 'PROMISE'
-          ? { waitingOn: 'COURIER', waitingSince: now, reminderCount: 0, lastReminderAt: null, promiseAt: a.promiseAt, promiseText: a.body.slice(0, 200), dueAt: a.promiseAt, escalationLevel: 0, escalatedAt: null }
-          : { waitingOn: 'OURS', waitingSince: now, reminderCount: 0, lastReminderAt: null, promiseAt: null, promiseText: null },
-    });
+    await this.prisma.redFlag.update({ where: { id }, data: this.answerUpdate(f, a.kind === 'PROMISE' ? 'PROMISE' : a.kind === 'DONE' ? 'DONE' : 'QUESTION', 'COURIER', a.promiseAt ?? null, a.body, now) });
     await this.tellOwner(f, `${this.courierOf(f)?.name} answered`, body, now);
     return this.partnerView(id, now);
   }
@@ -893,16 +896,39 @@ export class IssuesService {
       at: m.at,
     });
     const other: Party = f.waitingOn === 'VENDOR' ? 'VENDOR' : 'COURIER';
-    const reset = { waitingSince: now, reminderCount: 0, lastReminderAt: null };
-    if (promise) {
-      await this.prisma.redFlag.update({ where: { id }, data: { ...reset, waitingOn: theirs ? m.party : other, promiseAt: promise, promiseText: m.body.slice(0, 200), dueAt: promise, escalationLevel: 0, escalatedAt: null } });
-    } else if (!theirs && m.kind === 'ASK') {
-      await this.prisma.redFlag.update({ where: { id }, data: { ...reset, waitingOn: other, promiseAt: null, promiseText: null } });
-    } else if (theirs) {
-      await this.prisma.redFlag.update({ where: { id }, data: { ...reset, waitingOn: 'OURS', promiseAt: null, promiseText: null } });
+    if (theirs) {
+      // A reply with no time and no result ("checking", "ok") does not stop the chase; a question or an excuse is ours to answer.
+      const kind = promise ? 'PROMISE' : m.kind === 'DONE' ? 'DONE' : /\?/.test(m.body) || m.kind === 'CLAIM' ? 'QUESTION' : 'STALL';
+      await this.prisma.redFlag.update({ where: { id }, data: this.answerUpdate(f, kind, m.party as Party, promise, m.body, now) });
+    } else if (promise) {
+      // Our team relaying their time ("aligned for tomorrow"): a promise on their side.
+      await this.prisma.redFlag.update({ where: { id }, data: this.answerUpdate(f, 'PROMISE', other, promise, m.body, now) });
+    } else if (m.kind === 'ASK') {
+      await this.prisma.redFlag.update({ where: { id }, data: { waitingSince: now, reminderCount: 0, lastReminderAt: null, waitingOn: other, promiseAt: null, promiseText: null } });
     }
     if (theirs) await this.tellOwner(f, `${m.who} answered in WhatsApp`, m.body.slice(0, 300), now);
     return true;
+  }
+
+  /**
+   * What a partner's answer does to the clock, the same on every channel:
+   *  PROMISE  - a time: no reminders until then, unless they already broke 2 promises;
+   *  DONE     - "done" without a scan: the scan is due within 2 h, else it is a broken promise;
+   *  QUESTION - a question or an excuse: our turn to answer;
+   *  STALL    - "checking", "ok": logged, their turn and the reminders continue.
+   */
+  private answerUpdate(f: { promisesBroken: number; waitingSince: Date | null }, kind: 'PROMISE' | 'DONE' | 'QUESTION' | 'STALL', party: Party, at: Date | null, body: string, now: Date): Prisma.RedFlagUpdateInput {
+    const fresh = { waitingSince: now, reminderCount: 0, lastReminderAt: null, escalationLevel: 0, escalatedAt: null };
+    if (kind === 'PROMISE' && at && f.promisesBroken < MAX_PROMISES_BROKEN) {
+      return { ...fresh, waitingOn: party, promiseAt: at, promiseText: body.slice(0, 200), dueAt: at };
+    }
+    if (kind === 'DONE') {
+      const due = new Date(now.getTime() + DONE_GRACE_HOURS * HOUR);
+      return { ...fresh, waitingOn: party, promiseAt: due, promiseText: `Says done; scan due by ${fmt(due)}`, dueAt: due };
+    }
+    if (kind === 'QUESTION') return { ...fresh, waitingOn: 'OURS', promiseAt: null, promiseText: null };
+    // A stall, or a promise from someone who already broke two: their turn, the reminders keep their count.
+    return { waitingOn: party, promiseAt: null, promiseText: null, waitingSince: f.waitingSince ?? now };
   }
 
   /** A proof photo (warehouse shutter, parcel, delivery) with when and, if the phone shares it, where. */
