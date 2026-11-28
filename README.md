@@ -1,6 +1,18 @@
-# D2C Logistics
+# EcomNext AI · D2C Logistics
 
-Shipping platform for D2C Ecommerce India: book, ship, track and manage every order from one place, across every courier, with an owner on every step and red flags raised automatically.
+Shipping platform for D2C Ecommerce India: book, ship, track and manage every order from one place, across every courier, with an owner on every step and red flags raised automatically. **EcomNext AI** is the agent layer on top: AI agents that sit in the courier WhatsApp groups and do the chasing, proving and money checks, so every stuck shipment is driven to done.
+
+## KartAI · Code to Cart buildathon (28–29 Nov 2026)
+
+One codebase runs our own D2C logistics and this submission. The commit history shows what was built when.
+
+| When | What |
+| --- | --- |
+| Before the buildathon (14–27 Nov) | The D2C Logistics engine: booking across 8 couriers, labels, pickups, tracking, issues with owners and promises, reminders and escalation, courier and vendor apps, courier scorecards, the ops agent chat |
+| Day 1 · 28 Nov | Triage agent (reads courier WhatsApp chats, files every AWB, ask, promise and excuse on its case) and the Resolve Hub ledger; Payment agent (nothing ships until the money is in our own account and not refunded; checks "I paid" screenshots); walkthrough fixes |
+| Day 2 · 29 Nov | Agents working inside the courier WhatsApp group; Proof agent (photo checks, closes only on a scan); incidents with one root cause and a verified fix |
+
+AI tools were used while building, as the rules allow.
 
 ## What is here
 
