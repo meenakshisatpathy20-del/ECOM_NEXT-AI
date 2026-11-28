@@ -4,6 +4,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import request from 'supertest';
 import { App } from 'supertest/types.js';
 import { AppModule } from './../src/app.module.js';
+import { IssuesService } from './../src/issues/issues.service.js';
 import { PrismaService } from './../src/prisma/prisma.service.js';
 import { signedIn } from './sign-in.js';
 
@@ -183,5 +184,38 @@ describe('Days 26-27: triage agent and payment guard (e2e)', () => {
       .expect(200);
     expect(r.body.opened + r.body.updated).toBe(1);
     expect(await prisma.redFlag.count({ where: { courierCode: 'DELHIVERY', type: 'CREDIT_NOTE_PENDING', resolvedAt: null } })).toBeGreaterThan(0);
+  });
+  // ---------- Loopholes closed ----------
+
+  it('a lower order value typed at booking cannot pass a partial payment as full', async () => {
+    await payEvent({ event: 'payment.captured', orderNumber: `E2E-${run}-L`, reference: `pay_${run}_L`, amount: 299 }).expect(200);
+    // The order is known at ₹499; the money in is ₹299.
+    await founder.post('/api/shipments').send(order('L')).expect(400);
+    const r = await founder.post('/api/shipments').send(order('L', { orderValue: 299, idempotencyKey: `e2e-${run}-L2` })).expect(400);
+    expect(r.body.message).toMatch(/Only ₹299 of ₹499/);
+  });
+
+  it('a courier cannot stall the chase: "checking" keeps their turn, and two broken promises end the pauses', async () => {
+    await payEvent({ event: 'payment.captured', orderNumber: `E2E-${run}-S`, reference: `pay_${run}_S`, amount: 499 }).expect(200);
+    await founder.post('/api/shipments').send(order('S', { courierCode: 'SHADOWFAX' })).expect(201);
+    const t = Date.now() - 30 * 60_000;
+    const stamp2 = (d: Date) => stamp(d);
+    const chat = (n: number, who: string, text: string) => `${stamp2(new Date(t + n * 60_000))} - ${who}: ${text}`;
+    const sh = await prisma.shipment.findFirstOrThrow({ where: { order: { orderNumber: `E2E-${run}-S` } } });
+    await founder.post('/api/agent/triage').send({ text: [chat(0, 'Sakshi Shaw D2c', `kindly update on pickup ${sh.awb}`), chat(1, 'Imran', 'checking')].join('\n'), courierCode: 'SHADOWFAX' }).expect(200);
+    let f = await prisma.redFlag.findFirstOrThrow({ where: { pickupId: sh.pickupId, resolvedAt: null } });
+    expect(f.waitingOn).toBe('COURIER');
+    expect(f.promiseAt).toBeNull();
+
+    // Two promises missed, then a third time is offered: logged, but the reminders do not pause.
+    await prisma.redFlag.update({ where: { id: f.id }, data: { promiseAt: new Date(Date.now() - 60_000), promisesBroken: 1, waitingOn: 'COURIER' } });
+    await app.get(IssuesService).run(new Date());
+    f = await prisma.redFlag.findUniqueOrThrow({ where: { id: f.id } });
+    expect(f.promisesBroken).toBe(2);
+    expect(await prisma.issueEvent.count({ where: { flagId: f.id, kind: 'ESCALATED', body: { contains: 'broke 2 promises' } } })).toBe(1);
+    await request(app.getHttpServer()).post('/api/agent/group-message').set('x-agent-token', AGENT_TOKEN).send({ courierCode: 'SHADOWFAX', sender: 'Imran', text: `${sh.awb} will be picked tomorrow 11 am` }).expect(200);
+    f = await prisma.redFlag.findUniqueOrThrow({ where: { id: f.id } });
+    expect(f.promiseAt).toBeNull();
+    expect(f.waitingOn).toBe('COURIER');
   });
 });
