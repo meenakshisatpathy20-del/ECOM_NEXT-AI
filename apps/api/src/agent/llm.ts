@@ -89,3 +89,52 @@ export async function llmTriage(text: string, now: Date): Promise<{ kind: 'ASK' 
   if (!o) return null;
   return { kind: o.kind, type: o.type === 'OTHER' ? null : o.type, promiseAt: o.when ? parseWhen(o.when, now) : null };
 }
+
+const PhotoSchema = z.object({
+  shows: z.enum(['SHUTTER_CLOSED', 'OPEN', 'PARCELS', 'UNCLEAR']).describe('SHUTTER_CLOSED: a shut shop or warehouse shutter or door; OPEN: an open shop or warehouse with people or goods; PARCELS: parcels or packages; UNCLEAR: anything else'),
+  seen: z.string().describe('What the photo shows, in under 15 words'),
+});
+
+/** The AI looks at a "warehouse closed" photo and only says what it shows; the rules decide. Off without a key and model. */
+export async function llmPhoto(dataUrl: string): Promise<{ shows: 'SHUTTER_CLOSED' | 'OPEN' | 'PARCELS' | 'UNCLEAR'; seen: string } | null> {
+  if (!process.env.ANTHROPIC_API_KEY || !process.env.AGENT_MODEL) return null;
+  const m = /^data:(image\/(?:png|jpeg|webp|gif));base64,(.+)$/.exec(dataUrl);
+  if (!m) return null;
+  client ??= new Anthropic();
+  const res = await client.messages.parse({
+    model: process.env.AGENT_MODEL,
+    max_tokens: 300,
+    system: 'You look at a photo a courier sent as proof that a seller warehouse was closed at pickup time. Say only what the photo shows. Do not guess.',
+    messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'base64', media_type: m[1] as 'image/png' | 'image/jpeg' | 'image/webp' | 'image/gif', data: m[2] } }, { type: 'text', text: 'What does this photo show?' }] }],
+    output_config: { format: zodOutputFormat(PhotoSchema) },
+  });
+  return res.parsed_output ?? null;
+}
+
+/** Plain words for a decision the rules already made, for the person approving it. Off without a key and model. */
+export async function llmExplain(facts: string): Promise<string | null> {
+  if (!process.env.ANTHROPIC_API_KEY || !process.env.AGENT_MODEL) return null;
+  client ??= new Anthropic();
+  const res = await client.messages.create({
+    model: process.env.AGENT_MODEL,
+    max_tokens: 200,
+    system: 'You explain a shipping operations decision to the founder of an Indian D2C brand in two short sentences. Use only the facts given. No new numbers.',
+    messages: [{ role: 'user', content: facts.slice(0, 3000) }],
+  });
+  const block = res.content.find((b) => b.type === 'text');
+  return block && block.type === 'text' ? block.text.trim() : null;
+}
+
+/** Writes the Chaser's message for the courier group in the courier's own mix of Hindi and English. Falls back to the plain text. */
+export async function llmReply(plain: string, theirMessage: string | null): Promise<string | null> {
+  if (!process.env.ANTHROPIC_API_KEY || !process.env.AGENT_MODEL || !theirMessage) return null;
+  client ??= new Anthropic();
+  const res = await client.messages.create({
+    model: process.env.AGENT_MODEL,
+    max_tokens: 200,
+    system: 'Rewrite the message for a courier WhatsApp group. If the courier wrote in Hindi or Hinglish, reply in the same simple Hinglish; else plain English. Keep every name, AWB, time and fact exactly. One or two short lines, polite and firm. Return only the message.',
+    messages: [{ role: 'user', content: `Courier wrote: ${theirMessage.slice(0, 500)}\nMessage to send: ${plain}` }],
+  });
+  const block = res.content.find((b) => b.type === 'text');
+  return block && block.type === 'text' ? block.text.trim().slice(0, 600) : null;
+}

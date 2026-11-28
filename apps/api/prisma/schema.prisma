@@ -617,8 +617,62 @@ model ChatMessage {
   unmatched   String[] // AWBs not on EcomNext (still booked elsewhere)
   readBy      String // RULES or AI
   hash        String
+  // Resolve Hub room: agents post here too. toGroup = it goes out to the WhatsApp group.
+  agent       String? // TRIAGE, CHASER, PROOF, PAYMENT, CLOCK
+  toGroup     Boolean  @default(false)
+  outbox      String? // PENDING (waiting for the bridge), SENT, PANEL (no bridge: shown in the app only)
+  reason      String? // why the agent did what it did, shown beside the message
+  confidence  String? // HIGH, MEDIUM, NOT_SURE
+  photoId     String?
   createdAt   DateTime @default(now())
 
   @@unique([brandId, hash])
   @@index([brandId, sentAt])
+  @@index([brandId, courierCode, sentAt])
+  @@index([brandId, outbox])
+}
+
+/** A photo sent in a courier group (a "warehouse closed" shutter, a parcel), with the time the camera took it. */
+model ChatPhoto {
+  id        String    @id @default(cuid())
+  brandId   String
+  mime      String
+  data      Bytes
+  sizeBytes Int
+  takenAt   DateTime? // from the photo itself (EXIF); null when the photo carries no time
+  createdAt DateTime  @default(now())
+}
+
+/**
+ * Many stuck parcels, one cause: an incident groups the open problems at one
+ * courier and vendor, names the likely cause with its evidence, and runs one
+ * approved fix whose result is checked against the scans.
+ */
+model Incident {
+  id          String    @id @default(cuid())
+  brandId     String
+  key         String // courier:warehouse
+  courierCode String
+  warehouseId String
+  title       String
+  cause       String // COURIER_HUB, VENDOR_NOT_PACKED, BOOKING_FAILING
+  confidence  String // HIGH, MEDIUM, NOT_SURE
+  evidence    Json // [{ text, weight }]
+  explain     String? // the AI's plain-words explanation of the decision
+  shipmentIds String[]
+  parcels     Int
+  valueHeld   Decimal   @db.Decimal(12, 2)
+  codAtRisk   Decimal   @db.Decimal(12, 2)
+  status      String    @default("OPEN") // OPEN, VERIFYING, RESOLVED, ESCALATED
+  action      String? // what the fix does, in words
+  approvedBy  String?
+  approvedAt  DateTime?
+  verifyBy    DateTime?
+  result      String?
+  resolvedAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([brandId, status])
+  @@index([brandId, key])
 }
