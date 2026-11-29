@@ -97,10 +97,10 @@ One web service runs both the website and the API: the website forwards `/api/*`
 
 - Build command: `pnpm install --frozen-lockfile && pnpm run build`
 - Start command: `pnpm start` (applies database migrations, loads demo data, starts both apps)
-- Environment: `DATABASE_URL` (Render PostgreSQL), `NODE_VERSION=22`, `TZ=Asia/Kolkata`
+- Environment: `DATABASE_URL` (a free PostgreSQL from neon.tech), `NODE_VERSION=22`, `TZ=Asia/Kolkata`
 - Health check: `/api/health`
 
-`render.yaml` sets all of this up in one step (Render → New → Blueprint). Every push to `main` redeploys automatically.
+`render.yaml` sets all of this up in one step (Render → New → Blueprint). Every push to `submission` redeploys automatically.
 
 ### Sign-in
 
