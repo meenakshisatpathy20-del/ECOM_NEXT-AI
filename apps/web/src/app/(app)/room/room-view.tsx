@@ -17,7 +17,7 @@ const AGENT: Record<string, { name: string; ring: string; chip: string }> = {
   CHASER: { name: "Chaser", ring: "border-brand-pink", chip: "bg-brand-pink text-white" },
   PROOF: { name: "Proof", ring: "border-navy", chip: "bg-navy text-white" },
   PAYMENT: { name: "Payment", ring: "border-brand-yellow", chip: "bg-brand-yellow text-navy" },
-  CLOCK: { name: "Watch clock", ring: "border-flag-red", chip: "bg-flag-red-soft text-flag-red" },
+  CLOCK: { name: "Chaser · reminder", ring: "border-brand-pink", chip: "bg-brand-pink-soft text-brand-pink" },
 };
 const CONF: Record<string, { label: string; tone: "green" | "amber" | "grey" }> = {
   HIGH: { label: "Confidence: High", tone: "green" },

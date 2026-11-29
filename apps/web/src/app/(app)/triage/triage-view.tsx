@@ -151,7 +151,7 @@ export function TriageView() {
 
       <aside className="space-y-4">
         <Card className="p-5">
-          <p className="text-[12px] font-semibold uppercase tracking-wide text-faint">Resolve Hub ledger</p>
+          <p className="text-[12px] font-semibold uppercase tracking-wide text-faint">Live room ledger</p>
           <div className="mt-3 grid grid-cols-3 gap-2">
             {(
               [

@@ -752,7 +752,7 @@ export const checkPaymentProof = (b: { orderNumber: string; dataUrl?: string; ut
   request<ProofCheck>("/api/payments/proof", { method: "POST", body: JSON.stringify(b) });
 export const setPayees = (payees: string[]) => request<{ payees: string[] }>("/api/payments/accounts", { method: "PUT", body: JSON.stringify({ payees }) });
 
-// ---------- Resolve Hub: courier groups and agents ----------
+// ---------- Live room: courier groups and agents ----------
 
 export type RoomSummary = { code: string; name: string; messages: number; openCases: number; last: { sender: string; body: string; at: string } | null };
 export const getRooms = () => request<{ bridge: boolean; rooms: RoomSummary[] }>("/api/room");

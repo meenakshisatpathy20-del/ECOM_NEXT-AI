@@ -22,7 +22,7 @@ export function Logo({ onDark = false, compact = false }: { onDark?: boolean; co
   return (
     <span className="inline-flex items-center gap-2.5">
       <Mark size={compact ? 30 : 36} />
-      <span className={`font-display font-bold tracking-tight ${compact ? "text-[19px]" : "text-[23px]"} ${onDark ? "text-white" : "text-navy"}`}>
+      <span className={`whitespace-nowrap font-display font-bold tracking-tight ${compact ? "text-[16px] sm:text-[19px]" : "text-[23px]"} ${onDark ? "text-white" : "text-navy"}`}>
         EcomNext <span className={onDark ? "text-brand-yellow" : "text-brand-orange"}>AI</span>
       </span>
     </span>

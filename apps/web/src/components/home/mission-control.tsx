@@ -17,7 +17,8 @@ const TEAM = {
   PAYMENT: { name: "Payment", job: "Nothing ships until the money is in our account and not refunded.", face: "bg-brand-yellow text-navy", soft: "bg-brand-amber-soft", bar: "bg-brand-yellow" },
 } as const;
 type AgentKey = keyof typeof TEAM;
-const CLOCK = { name: "Clock", face: "bg-brand-blue-soft text-brand-orange" };
+/** Reminders on the watch clock are the Chaser at work. */
+const CLOCK = TEAM.CHASER;
 
 type FeedItem = RoomMessage & { room: string; roomCode: string };
 
@@ -71,7 +72,7 @@ export function MissionControl() {
     }
   };
 
-  const lastBy = (k: AgentKey) => feed?.find((m) => m.agent === k);
+  const lastBy = (k: AgentKey) => feed?.find((m) => m.agent === k || (k === "CHASER" && m.agent === "CLOCK"));
   const tiles = [
     { n: stats?.read ?? 0, label: "courier messages read", tone: "bg-brand-orange" },
     { n: stats?.said ?? 0, label: "replies sent in the groups", tone: "bg-brand-pink" },
@@ -89,7 +90,7 @@ export function MissionControl() {
         transition={{ duration: 0.45 }}
         className="relative overflow-hidden rounded-[28px] bg-brand-orange px-6 py-8 text-white shadow-[0_20px_50px_rgba(31,79,209,0.28)] sm:px-10 sm:py-10"
       >
-        <motion.div aria-hidden className="pointer-events-none absolute -right-24 -top-28 size-80 rounded-full bg-brand-yellow" animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 6, repeat: Infinity }} />
+        <motion.div aria-hidden className="pointer-events-none absolute -right-24 -top-28 hidden size-72 rounded-full bg-brand-yellow lg:block" animate={{ scale: [1, 1.06, 1] }} transition={{ duration: 6, repeat: Infinity }} />
         <div aria-hidden className="pointer-events-none absolute -bottom-24 -left-10 size-72 rounded-full bg-brand-pink/50 blur-3xl" />
         <div className="relative grid items-center gap-8 lg:grid-cols-[1.05fr_1fr]">
           <div>
@@ -261,9 +262,8 @@ export function MissionControl() {
             <motion.div
               key={t}
               initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: k * 0.12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.4 + k * 0.12 }}
               className={clsx("relative rounded-2xl p-4", c)}
             >
               <p className="text-[11px] font-bold opacity-70">STEP {k + 1}</p>

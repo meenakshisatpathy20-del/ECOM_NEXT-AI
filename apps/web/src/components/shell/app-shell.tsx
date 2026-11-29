@@ -101,8 +101,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     <ShellContext.Provider value={{ openBooking, me, canShip }}>
       <div className="min-h-screen pb-24 md:pb-0">
         <header className="sticky top-0 z-30 border-b border-line bg-white/85 backdrop-blur-xl">
-          <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-3 px-4 sm:px-6">
-            <Link href="/" className="shrink-0" aria-label="Mission control">
+          <div className="mx-auto flex h-16 max-w-[1400px] items-center gap-2 px-4 sm:gap-3 sm:px-6">
+            <Link href="/" className="min-w-0 shrink" aria-label="Mission control">
               <Logo compact />
             </Link>
             <CommandBar />
@@ -263,10 +263,10 @@ function RecordsMenu({ counts }: { counts: Counts }) {
   const total = (counts.NEW ?? 0) + (counts.ISSUES_OURS ?? 0);
   return (
     <div className="relative">
-      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex h-10 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[13px] font-semibold text-ink-2 hover:bg-page">
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} className="flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-line bg-white px-3 text-[13px] font-semibold text-ink-2 hover:bg-page">
         <LayoutGrid size={15} /> <span className="hidden sm:inline">Records</span>
         {total ? <span className="min-w-5 rounded-full bg-brand-pink px-1.5 text-center text-[11px] font-bold leading-5 text-white">{total}</span> : null}
-        <ChevronDown size={14} className={clsx("transition-transform", open && "rotate-180")} />
+        <ChevronDown size={14} className={clsx("hidden transition-transform sm:block", open && "rotate-180")} />
       </button>
       <AnimatePresence>
         {open ? (
@@ -304,7 +304,7 @@ function UserMenu({ me }: { me: Me | null }) {
   const initials = (me?.name ?? "··").split(" ").map((w) => w[0]).slice(0, 2).join("");
   return (
     <div className="relative">
-      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Account" className="grid size-10 place-items-center rounded-full bg-navy text-[12px] font-bold text-brand-yellow">
+      <button onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-label="Account" className="grid size-10 shrink-0 place-items-center rounded-full bg-navy text-[12px] font-bold text-brand-yellow">
         {initials}
       </button>
       {open ? (
@@ -350,7 +350,7 @@ function BellMenu() {
         <Bell size={19} />
         {unread ? (
           <span className="absolute right-1 top-1 grid min-w-[18px] place-items-center rounded-full bg-flag-red px-1 text-[10px] font-bold leading-[18px] text-white ring-2 ring-white">
-            {unread > 99 ? "99+" : unread}
+            {unread > 9 ? "9+" : unread}
           </span>
         ) : null}
       </button>
