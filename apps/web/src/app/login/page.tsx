@@ -5,6 +5,7 @@ import { motion } from "motion/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useRef, useState } from "react";
 import { login, type LoginStep, verifyCode } from "@/lib/api";
+import { ParcelJourney } from "@/components/home/parcel-journey";
 import { Logo } from "@/components/ui/logo";
 import { Button, Field, inputClass } from "@/components/ui/primitives";
 
@@ -29,7 +30,10 @@ export default function LoginPage() {
           <h1 className="mt-3 font-display text-[38px] font-bold leading-[1.12]">
             Every stuck shipment, <span className="text-brand-yellow">driven to done</span> by AI agents.
           </h1>
-          <ul className="mt-8 space-y-4">
+          <div className="mt-6 rounded-3xl bg-white/10 p-3 backdrop-blur-sm">
+            <ParcelJourney dark />
+          </div>
+          <ul className="mt-6 space-y-4">
             {POINTS.map(({ icon: Icon, title, body }) => (
               <li key={title} className="flex gap-3.5">
                 <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10">

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { type ChangeEvent, type FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { ParcelJourney } from "@/components/home/parcel-journey";
 import { Badge } from "@/components/ui/primitives";
 import { getRoom, getRooms, playDemoChat, postToRoom, type RoomMessage, roomPhotoUrl } from "@/lib/api";
 import { shrinkPhoto } from "@/lib/photo";
@@ -159,8 +160,9 @@ export function RoomView() {
         </header>
         <div className="flex-1 space-y-3 overflow-y-auto bg-[#EFE7DC] bg-[radial-gradient(rgba(16,24,40,0.05)_1px,transparent_1px)] [background-size:18px_18px] px-4 py-5">
           {feed && !feed.messages.length ? (
-            <div className="mx-auto mt-10 max-w-sm rounded-3xl bg-white/90 p-6 text-center shadow-[0_6px_20px_rgba(16,24,40,0.08)]">
-              <p className="font-display text-[17px] font-bold text-navy">Watch the agents work</p>
+            <div className="mx-auto mt-6 max-w-xl rounded-3xl bg-white/95 p-6 text-center shadow-[0_6px_20px_rgba(16,24,40,0.08)]">
+              <ParcelJourney />
+              <p className="mt-3 font-display text-[17px] font-bold text-navy">Watch the agents work</p>
               <p className="mt-1.5 text-[13px] text-ink-2">Play a short courier chat through the real agents, or post below as the courier or as our team.</p>
               <motion.button
                 whileHover={{ scale: 1.03 }}
