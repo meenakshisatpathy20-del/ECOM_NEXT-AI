@@ -90,7 +90,7 @@ function SignIn() {
     setError(null);
     try {
       await verifyCode(step.challengeId, value);
-      router.replace(next && next.startsWith("/") && !next.startsWith("//") ? next : "/");
+      router.replace(next && next.startsWith("/") && !next.startsWith("//") && next !== "/" ? next : "/room");
     } catch (e) {
       setError((e as Error).message);
       setCode(Array(6).fill(""));

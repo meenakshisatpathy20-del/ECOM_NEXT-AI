@@ -4,7 +4,6 @@ import clsx from "clsx";
 import {
   Bell,
   Bot,
-  Calculator,
   ChartNoAxesColumn,
   House,
   IndianRupee,
@@ -28,23 +27,28 @@ import { createContext, type ReactNode, Suspense, useCallback, useContext, useEf
 import { BookingPanel } from "@/components/booking/booking-panel";
 import { Logo } from "@/components/ui/logo";
 import { getBell, getIssues, getMe, getOrders, logout, markAllRead, markRead, type Me } from "@/lib/api";
+import { motion } from "motion/react";
 import { useLive } from "@/lib/use-live";
 
 type Counts = Partial<Record<string, number>>;
 
+/** The AI ops team first; the shipping data the agents work on below it. */
 const NAV = [
-  { href: "/", label: "Home", icon: House },
-  { href: "/orders", label: "Orders", icon: Package, count: (c: Counts) => c.NEW, tone: "orange" },
-  { href: "/pickups", label: "Pickups", icon: Truck },
-  { href: "/agent", label: "Ops agent", icon: Bot },
-  { href: "/room", label: "Resolve Hub", icon: Users },
-  { href: "/incidents", label: "Incidents", icon: Radar },
-  { href: "/triage", label: "Chat import", icon: MessagesSquare },
-  { href: "/issues", label: "Issues", icon: Siren, count: (c: Counts) => c.ISSUES_OURS, tone: "red" },
-  { href: "/payments", label: "Payments & COD", icon: IndianRupee },
-  { href: "/rates", label: "Rate calculator", icon: Calculator },
-  { href: "/reports", label: "Reports", icon: ChartNoAxesColumn },
-  { href: "/settings", label: "Settings", icon: Settings },
+  { href: "/room", label: "Resolve Hub", icon: Users, section: "ai" },
+  { href: "/incidents", label: "Incidents", icon: Radar, section: "ai" },
+  { href: "/payments", label: "Payment check", icon: IndianRupee, section: "ai" },
+  { href: "/triage", label: "Chat import", icon: MessagesSquare, section: "ai" },
+  { href: "/agent", label: "Ask the agent", icon: Bot, section: "ai" },
+  { href: "/", label: "Overview", icon: House, section: "data" },
+  { href: "/orders", label: "Orders", icon: Package, count: (c: Counts) => c.NEW, tone: "orange", section: "data" },
+  { href: "/pickups", label: "Pickups", icon: Truck, section: "data" },
+  { href: "/issues", label: "Cases", icon: Siren, count: (c: Counts) => c.ISSUES_OURS, tone: "red", section: "data" },
+  { href: "/reports", label: "Reports", icon: ChartNoAxesColumn, section: "data" },
+  { href: "/settings", label: "Settings", icon: Settings, section: "data" },
+] as const;
+const SECTIONS = [
+  { key: "ai", title: "AI ops team" },
+  { key: "data", title: "Shipping data" },
 ] as const;
 
 /** Booking, cancelling and changing orders. Mirrors the API's roles. */
@@ -155,6 +159,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             </button>
             <GlobalSearch />
             <span className="ml-auto" />
+            <Link href="/room" className="hidden items-center gap-2 rounded-full bg-brand-green-soft px-3.5 py-2 text-[12.5px] font-semibold text-[#0f7a3e] ring-1 ring-brand-green/20 md:inline-flex">
+              <span className="relative flex size-2">
+                <span className="absolute inline-flex size-full animate-ping rounded-full bg-brand-green opacity-60" />
+                <span className="relative inline-flex size-2 rounded-full bg-brand-green" />
+              </span>
+              AI ops team working
+            </Link>
+            <Suspense>
+              <OnShipping>
             {canShip ? (
               <>
                 <button
@@ -171,6 +184,8 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </button>
               </>
             ) : null}
+              </OnShipping>
+            </Suspense>
             <BellMenu />
           </div>
         </header>
@@ -189,8 +204,11 @@ function ActiveNav(props: { counts: Counts; onPick?: () => void; role?: string }
 
 function NavLinks({ counts, pathname, onPick, role }: { counts: Counts; pathname: string | null; onPick?: () => void; role?: string }) {
   return (
-    <nav aria-label="Main" className="space-y-0.5">
-      {NAV.filter((item) => !hiddenFor(item.href, role)).map((item) => {
+    <nav aria-label="Main" className="space-y-5">
+      {SECTIONS.map((sec) => (
+        <div key={sec.key} className="space-y-0.5">
+          <p className="px-3 pb-1.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/55">{sec.title}</p>
+      {NAV.filter((item) => item.section === sec.key && !hiddenFor(item.href, role)).map((item) => {
         const active = pathname !== null && isActive(pathname, item.href);
         const n = "count" in item ? item.count(counts) : undefined;
         const Icon = item.icon;
@@ -202,15 +220,17 @@ function NavLinks({ counts, pathname, onPick, role }: { counts: Counts; pathname
             aria-current={active ? "page" : undefined}
             className={clsx(
               "group flex items-center gap-3 rounded-2xl px-3 py-2.5 text-[13.5px] font-semibold transition-all duration-200",
-              active ? "bg-white text-[#1F4FD1] shadow-[0_6px_16px_rgba(19,32,63,0.18)]" : "text-white/80 hover:translate-x-0.5 hover:bg-white/10 hover:text-white",
+              "relative",
+              active ? "text-[#1F4FD1]" : "text-white/80 hover:translate-x-0.5 hover:bg-white/10 hover:text-white",
             )}
           >
-            <Icon size={17} className={active ? "text-[#1F4FD1]" : "text-white/70 group-hover:text-white"} />
-            <span className="flex-1">{item.label}</span>
+            {active ? <motion.span layoutId="nav-pill" className="absolute inset-0 -z-0 rounded-2xl bg-white shadow-[0_6px_16px_rgba(19,32,63,0.18)]" transition={{ type: "spring", stiffness: 420, damping: 34 }} /> : null}
+            <Icon size={17} className={clsx("relative", active ? "text-[#1F4FD1]" : "text-white/70 group-hover:text-white")} />
+            <span className="relative flex-1">{item.label}</span>
             {n ? (
               <span
                 className={clsx(
-                  "min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-5 text-white",
+                  "relative min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-5 text-white",
                   "tone" in item && item.tone === "red" ? "bg-brand-pink" : "bg-brand-yellow text-navy",
                 )}
               >
@@ -220,6 +240,8 @@ function NavLinks({ counts, pathname, onPick, role }: { counts: Counts; pathname
           </Link>
         );
       })}
+        </div>
+      ))}
     </nav>
   );
 }
@@ -338,4 +360,10 @@ export function PageHeader({ title, subtitle, actions }: { title: ReactNode; sub
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}
     </div>
   );
+}
+
+/** Booking buttons belong to the shipping screens; the AI screens keep the header calm. */
+function OnShipping({ children }: { children: ReactNode }) {
+  const pathname = usePathname() ?? "";
+  return ["/orders", "/pickups", "/shipments"].some((p) => pathname.startsWith(p)) ? <>{children}</> : null;
 }

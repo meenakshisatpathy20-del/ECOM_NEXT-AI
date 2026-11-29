@@ -8,6 +8,18 @@ Built for **KartAI × Code to Cart** (AI × E-commerce). Team: Meenakshi Satpath
 
 Indian D2C brands coordinate couriers in WhatsApp groups: AWB lists typed by hand, “gentle reminder” for days, “aligned for tomorrow” that nobody holds anyone to, “warehouse closed” excuses nobody checks, and “payment done” screenshots nobody verifies. Our own parcels sat 6 to 10 days unpicked; one order paid to a wrong QR, refunded the same day, still shipped.
 
+## Not another shipping panel
+
+Shipping panels already book parcels, print labels, track and list failed deliveries. We do not claim any of that as new; EcomNext AI runs on top of it. What is new is an AI ops team that does the follow-up work people do by hand today.
+
+| Today, in every shipping panel | With EcomNext AI |
+| --- | --- |
+| AI answers the seller's questions inside the panel | Agents work **inside the courier WhatsApp group** and act: file, chase, escalate, switch |
+| “Warehouse closed” is taken at its word | **Proof** checks the photo's time, the vendor's hours and the courier's own scan |
+| Someone types “gentle reminder” for days | **Chaser** holds the named person to their time; two broken promises go to their manager |
+| Fourteen stuck parcels are fourteen chases | **One incident**, one ranked cause, one fix you approve, **verified by the scans** |
+| A “prepaid” flag is trusted | **Payment** agent ships only when the money is really in your account |
+
 ## What EcomNext AI does
 
 | Agent | Job | Where you see it |
@@ -22,7 +34,7 @@ Indian D2C brands coordinate couriers in WhatsApp groups: AWB lists typed by han
 
 ## Try it in 2 minutes
 
-1. Sign in (see *Sign-in* below), open **Resolve Hub** → Xpressbees.
+1. Sign in (see *Sign-in* below): you land in **Resolve Hub**. Press **Play the demo chat** to watch the agents work, or post yourself:
 2. Post as *Sakshi Shaw D2c*: `kindly update on pickup <an AWB from Orders>`.
 3. Post as the courier: `pickup attempted, warehouse band tha` with a photo. Triage files it, Proof checks it, Chaser answers in the group.
 4. Open **Incidents** → *Load the demo scenario* → *Approve and run the fix* → *Demo courier: send the pickup scans*. It turns Resolved only when every parcel is scanned.
