@@ -8,7 +8,12 @@ PRISMA=$(bin prisma/build/index.js apps/api)
 TSX=$(bin tsx/cli apps/api)
 NEXT=$(bin next/dist/bin/next apps/web)
 cd apps/api
-node "$PRISMA" migrate deploy
+# A sleeping Neon database can take a moment to wake: try for up to 2 minutes.
+n=0
+until node "$PRISMA" migrate deploy; do
+  n=$((n+1)); [ "$n" -ge 12 ] && echo "Database not reachable" && exit 1
+  echo "Database not ready, retrying in 10 s ($n/12)"; sleep 10
+done
 node "$TSX" prisma/seed.ts
 API_PORT=4000 node dist/main &
 cd ../web
