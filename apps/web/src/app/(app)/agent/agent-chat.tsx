@@ -3,6 +3,7 @@
 import clsx from "clsx";
 import { ArrowUp, Check, ChevronRight, X } from "lucide-react";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { type AgentItem, type AgentMsg, askAgent, decideAgent, getAgentFeed } from "@/lib/api";
 import { useLive } from "@/lib/use-live";
@@ -134,6 +135,18 @@ export function AgentChat() {
       setBusy(false);
     }
   };
+  // A question typed in the top command bar arrives as ?q= and is asked once.
+  const params = useSearchParams();
+  const router = useRouter();
+  const asked = useRef<string | null>(null);
+  const q = params.get("q");
+  useEffect(() => {
+    if (!q || asked.current === q) return;
+    asked.current = q;
+    router.replace("/agent");
+    void send(q);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
   const decide = async (id: string, ok: boolean) => {
     setBusy(true);
     try {

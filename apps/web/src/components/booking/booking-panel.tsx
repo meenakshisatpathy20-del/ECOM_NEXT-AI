@@ -734,7 +734,7 @@ function BulkUpload({ warehouses }: { warehouses: Warehouse[] }) {
             <UploadCloud size={21} />
           </span>
           <span className="text-[15px] font-semibold text-ink">Drop a CSV or tap to choose</span>
-          <span className="max-w-sm text-[13px] text-muted">Same columns as our Velocity sheet. Every row is checked before anything books.</span>
+          <span className="max-w-sm text-[13px] text-muted">Standard bulk order columns. Every row is checked before anything books.</span>
           <input
             type="file"
             accept=".csv,text/csv"

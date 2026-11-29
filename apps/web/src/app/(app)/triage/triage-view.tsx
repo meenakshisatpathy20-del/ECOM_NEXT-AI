@@ -116,7 +116,7 @@ export function TriageView() {
             <CardHeader title="What the agent did" subtitle={result.summary} />
             {result.unmatched.length ? (
               <div className="border-b border-line bg-brand-amber-soft/40 px-5 py-3 text-[13px] text-ink-2">
-                <b className="text-ink">Not on EcomNext yet:</b> {result.unmatched.join(", ")}. Still booked elsewhere (Velocity or the courier&apos;s panel); they are chased on the courier&apos;s case.
+                <b className="text-ink">Not on EcomNext yet:</b> {result.unmatched.join(", ")}. Still booked elsewhere (another panel or the courier&apos;s own); they are chased on the courier&apos;s case.
               </div>
             ) : null}
             <ul className="divide-y divide-line">

@@ -13,10 +13,10 @@ import { shrinkPhoto } from "@/lib/photo";
 import { useLive } from "@/lib/use-live";
 
 const AGENT: Record<string, { name: string; ring: string; chip: string }> = {
-  TRIAGE: { name: "Triage", ring: "border-brand-blue", chip: "bg-brand-blue-soft text-brand-blue" },
-  CHASER: { name: "Chaser", ring: "border-brand-orange", chip: "bg-brand-orange-soft text-brand-orange-dark" },
-  PROOF: { name: "Proof", ring: "border-brand-green", chip: "bg-brand-green-soft text-[#0e6e05]" },
-  PAYMENT: { name: "Payment", ring: "border-navy", chip: "bg-page text-navy" },
+  TRIAGE: { name: "Triage", ring: "border-brand-orange", chip: "bg-brand-orange text-white" },
+  CHASER: { name: "Chaser", ring: "border-brand-pink", chip: "bg-brand-pink text-white" },
+  PROOF: { name: "Proof", ring: "border-navy", chip: "bg-navy text-white" },
+  PAYMENT: { name: "Payment", ring: "border-brand-yellow", chip: "bg-brand-yellow text-navy" },
   CLOCK: { name: "Watch clock", ring: "border-flag-red", chip: "bg-flag-red-soft text-flag-red" },
 };
 const CONF: Record<string, { label: string; tone: "green" | "amber" | "grey" }> = {

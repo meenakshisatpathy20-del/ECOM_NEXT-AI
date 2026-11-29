@@ -179,7 +179,7 @@ export class TriageService {
           did.push(`${res.created ? 'Opened' : 'Updated'} ${RAISED[type]?.label.toLowerCase() ?? 'case'} for #${s.order.orderNumber} (${s.courier.name})`);
         }
         if (unmatched.length && courier && (party === 'OURS' || r.kind !== 'INFO')) {
-          // AWBs still booked outside EcomNext (Velocity, the courier's own panel): one case per courier and problem, with the list.
+          // AWBs still booked outside EcomNext (another panel or the courier's own): one case per courier and problem, with the list.
           const res = await this.fileOnCourier(brandId, courier, r.type && RAISED[r.type] ? r.type : 'PICKUP_PENDING', l, r, party, unmatched, me, now);
           if (res) {
             (res.created ? opened : updated).add(res.id);

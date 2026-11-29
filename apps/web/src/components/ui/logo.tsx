@@ -1,4 +1,3 @@
-import Image from "next/image";
 
 /** The EcomNext AI mark: a chat bubble with a parcel, for AI agents that work the courier chats. */
 function Mark({ size = 32 }: { size?: number }) {
@@ -45,9 +44,3 @@ export const OUR_BRANDS = [
   { slug: "baby-babu", name: "Baby Babu" },
   { slug: "d2c-travel", name: "D2C Travel" },
 ] as const;
-
-export function BrandLogo({ slug, name, className = "h-9" }: { slug: string; name: string; className?: string }) {
-  return (
-    <Image src={`/brands/${slug}.webp`} alt={name} width={240} height={120} className={`w-auto object-contain ${className}`} />
-  );
-}

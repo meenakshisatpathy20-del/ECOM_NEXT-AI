@@ -3,8 +3,8 @@
 @import "@fontsource-variable/unbounded";
 
 /*
- * EcomNext AI design system: bright brand blue, sunny yellow and warm pink on
- * soft blue-white, bold wide headings, rounded friendly cards.
+ * EcomNext AI design system: brand blue, warm black, sunny yellow and pink on
+ * warm white, bold wide headings, rounded friendly cards.
  * Status colours stay fixed: primary blue = act, sky = moving, green = done,
  * amber = attention, red = red flag only.
  */
@@ -16,7 +16,7 @@
   --color-brand-orange-dark: #173db4;
   --color-brand-orange-soft: #e9effd;
   --color-brand-blue: #4b6bff; /* links, moving */
-  --color-brand-blue-deep: #13203f;
+  --color-brand-blue-deep: #111114;
   --color-brand-blue-soft: #eef2ff;
   --color-brand-green: #149a4e;
   --color-brand-green-soft: #e6f6ec;
@@ -28,18 +28,18 @@
   --color-flag-red: #e0342a;
   --color-flag-red-soft: #fdeeed;
 
-  --color-navy: #13203f;
+  --color-navy: #111114; /* headings: warm black */
   --color-navy-2: #1f4fd1;
-  --color-ink: #13203f;
-  --color-ink-2: #3a4766;
-  --color-muted: #66728f;
-  --color-faint: #9aa4bd;
-  --color-line: #e3e9f6;
-  --color-page: #f4f7fe;
+  --color-ink: #16161b;
+  --color-ink-2: #3d3d48;
+  --color-muted: #6b6b78;
+  --color-faint: #a3a3ae;
+  --color-line: #ece8df;
+  --color-page: #faf8f3;
   --color-card: #ffffff;
 
   --radius-card: 22px;
-  --shadow-card: 0 1px 2px rgb(19 32 63 / 0.04), 0 8px 24px rgb(31 79 209 / 0.06);
+  --shadow-card: 0 1px 2px rgb(17 17 20 / 0.05), 0 8px 24px rgb(31 79 209 / 0.06);
 }
 
 html {
