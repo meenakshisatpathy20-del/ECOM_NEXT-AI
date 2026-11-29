@@ -38,10 +38,9 @@ services:
         generateValue: true
       - key: PAYMENT_WEBHOOK_TOKEN
         generateValue: true
-      # AI: set both in the Render dashboard. Without them the agents run on rules alone.
-      - key: ANTHROPIC_API_KEY
-        sync: false
-      - key: AGENT_MODEL
+      # AI: a free Google Gemini key from aistudio.google.com. Without it the agents run on rules alone.
+      # (Or set ANTHROPIC_API_KEY and AGENT_MODEL in the dashboard instead.)
+      - key: GEMINI_API_KEY
         sync: false
       - key: DEMO_PASSWORD
         sync: false

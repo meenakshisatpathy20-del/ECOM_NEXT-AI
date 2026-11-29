@@ -40,6 +40,8 @@ Shipping panels already book parcels, print labels, track and list failed delive
 | **Payment** | Nothing ships until the money is in our own account and not refunded; catches wrong-QR “I paid” screenshots | Money check, Orders |
 | **Incidents** | Many stuck parcels become one incident with a ranked cause and its evidence; a person approves one fix; the pickup scans decide Resolved or Escalated | Incidents |
 
+**AI model:** a free Google Gemini key (`GEMINI_API_KEY`, model `gemini-2.5-flash`), or `ANTHROPIC_API_KEY` + `AGENT_MODEL`. Without a key every agent still runs on its rules.
+
 **AI reads, code decides.** The AI reads messages, photos and screenshots and words the replies; plain rules decide deadlines, whose turn it is and every action, and show confidence as High, Medium or Not sure. No agent refunds money or cancels a paid order.
 
 ## Try it in 2 minutes
@@ -134,7 +136,7 @@ Everyone can change their password in Settings; an admin can reset a forgotten o
 - A refund before pickup cancels the booking; after pickup it raises an urgent
   issue to get the parcel back or the money in.
 - Payments → "Customer says I paid": checks a screenshot (read by the AI model
-  when `ANTHROPIC_API_KEY` and `AGENT_MODEL` are set) or a UTR against our records. A payment into any
+  when an AI key is set) or a UTR against our records. A payment into any
   account not listed under **Our accounts** is a wrong-QR payment.
 - `PAYMENT_GUARD=off` turns the check off (emergencies only; the tests use it).
 
